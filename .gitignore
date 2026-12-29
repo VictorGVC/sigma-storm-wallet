@@ -2,6 +2,12 @@
 .worktrees/
 .agents/plugins/
 node_modules/
+.next/
+out/
+playwright-report/
+test-results/
+next-env.d.ts
+tsconfig.tsbuildinfo
 .env
 .env.*
 !.env.example
