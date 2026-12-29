@@ -5,14 +5,22 @@ to `H:\repos\spec-first-workflow`).
 
 ## Spec-first
 
-- Installation: agent plugin (`spec-first` enabled in Antigravity plugins;
-  workflow docs and skills live in the plugin directory).
+- Installation: external agent plugin (`spec-first`, `VictorGVC/spec-first-workflow`);
+  workflow docs and skills live in the plugin directory.
 - Product knowledge: `GLOSSARY.md`, `docs/flows/`, `docs/rules/`,
   `docs/decisions/`, `docs/research/`, `docs/specs/`, `docs/prototypes/`.
-- Harness status: **pending `startup`** — run the `startup` skill to confirm
-  tech stack/frameworks, architecture seams, test frameworks, case-ID tagging,
-  safe test commands, and tracker/board mapping before building tickets.
-- Spec & coverage check: `node scripts/check-spec-first.mjs --mode=project`
-  (add `--strict` once tests and harness are configured).
-- Protection: `.github/CODEOWNERS` protects `GLOSSARY.md` and `docs/`; update
-  owner handles during `startup`.
+- Harness status: **configured (`startup` complete)** — see [docs/harness.md](docs/harness.md),
+  [docs/architecture.md](docs/architecture.md), [docs/testing.md](docs/testing.md),
+  and [DEC-001](docs/decisions/DEC-001-tech-stack-and-hosting.md).
+- Tracker & lanes: GitHub Issues in `VictorGVC/sigma-storm-wallet` using label-based
+  6-lane mapping (`Backlog` = open without progress label, `investigate`,
+  `implement`, `validate`, `blocked`, `Done` = closed); default assignee `@VictorGVC`.
+- Spec & coverage check: `node scripts/check-spec-first.mjs --mode=project --strict --report -`.
+- Protection & review: `.github/CODEOWNERS` protects `GLOSSARY.md` and `docs/`
+  under `@VictorGVC` (solo-maintainer mode).
+- Business rules guardrail: **Never** implement business rules or product logic
+  without asking `@VictorGVC` first and confirming the governing `RULE-NNN` /
+  `FLOW-NNN` records via `investigate` and `capture`.
+- Cost guardrail: **Always** notify `@VictorGVC` and obtain explicit approval
+  before any action that could incur Google Cloud billing or exceed no-cost
+  Starter Tier / Always-Free limits.
