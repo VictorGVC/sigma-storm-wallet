@@ -1,13 +1,12 @@
 # sigma-storm-wallet: agent instructions
 
-This project uses `spec-first-workflow` as an **agent plugin**
-(`.agents/plugins/spec-first/`).
+This project uses the **spec-first** Antigravity plugin (`spec-first`, linked
+to `H:\repos\spec-first-workflow`).
 
 ## Spec-first
 
-- Installation: agent plugin at `.agents/plugins/spec-first/` (skills in
-  `.agents/plugins/spec-first/skills/`, workflow docs in
-  `.agents/plugins/spec-first/docs/`).
+- Installation: agent plugin (`spec-first` enabled in Antigravity plugins;
+  workflow docs and skills live in the plugin directory).
 - Product knowledge: `GLOSSARY.md`, `docs/flows/`, `docs/rules/`,
   `docs/decisions/`, `docs/research/`, `docs/specs/`, `docs/prototypes/`.
 - Harness status: **pending `startup`** — run the `startup` skill to confirm

@@ -1,12 +1,12 @@
 # sigma-storm-wallet
 
 Project initialized with [spec-first-workflow](https://github.com/VictorGVC/spec-first-workflow)
-configured as a local agent plugin (`.agents/plugins/spec-first/`).
+enabled as the **`spec-first`** Antigravity plugin.
 
 ## Next step: run `startup`
 
-Open this repository in your agent client and run the **`startup`** skill to
-configure:
+Open `H:\repos\sigma-storm-wallet` in Antigravity and run the **`startup`**
+skill to configure:
 
 1. Project mode, layout, and `DEC-NNN` stack/framework choices
 2. Architecture seams and initial `docs/architecture.md` (via `overview`)
