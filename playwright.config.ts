@@ -20,5 +20,11 @@ export default defineConfig({
     command: "npm run dev -- --port 3000",
     url: "http://127.0.0.1:3000/api/health",
     reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+    env: {
+      AUTH_MODE: "test",
+      NEXT_PUBLIC_AUTH_MODE: "test",
+      STORAGE_MODE: "memory",
+    },
   },
 });

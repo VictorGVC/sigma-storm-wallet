@@ -1,0 +1,107 @@
+# FLOW-001 - Manage portfolio allocation hierarchy
+
+## Goal
+
+A signed-in portfolio owner creates, edits, deletes, and reviews a dynamic
+4-level portfolio allocation hierarchy (`Region -> Asset Class -> Strategy Bucket -> Asset`)
+with multi-currency valuation consolidated into a Base Currency and local
+`Atual %` vs. `Meta %` comparisons at every level.
+
+## Actors
+
+- Portfolio owner (authenticated user)
+- Authentication boundary (Firebase Auth Google Sign-In, see
+  [DEC-001](../decisions/DEC-001-tech-stack-and-hosting.md))
+- Market data boundary (`MarketDataProvider`, supplied manually in Issue #2)
+
+## Preconditions
+
+- The application runs with Google Sign-In enabled and user-scoped persistence
+  per [DEC-001 - Tech stack, shared Firestore database, and no-cost Cloud Run hosting](../decisions/DEC-001-tech-stack-and-hosting.md).
+
+## Main flow
+
+Cite the main path as a whole as `FLOW-001/M`.
+
+1. The user signs in with Google; unauthenticated visitors cannot view or edit
+   portfolio data, and each signed-in user accesses only their own portfolio
+   ([DEC-001](../decisions/DEC-001-tech-stack-and-hosting.md)).
+2. The user opens their portfolio (empty on first visit, with an optional
+   one-click spreadsheet-based starter template containing 0 positions) and
+   reviews or configures the Base Currency (default `BRL`).
+3. The user creates or renames Regions (choosing each Region's currency), Asset
+   Classes, Strategy Buckets, and Assets (ticker-quoted or manual-value),
+   enforcing the fixed 4-level semantic hierarchy, case-insensitive sibling
+   name uniqueness, portfolio-wide ticker uniqueness, and numeric bounds
+   ([RULE-001 - Portfolio hierarchy structure, uniqueness, and numeric bounds](../rules/RULE-001-portfolio-hierarchy-structure-and-uniqueness.md)).
+4. The user sets or edits local `Target Weight (Meta %)` (`0%` to `100%`) at
+   any of the 4 levels; edits save freely while any parent with one or more
+   children whose sibling `Meta %` sum differs from `100%` displays an explicit
+   unbalanced-allocation warning
+   ([RULE-002 - Sibling target weight balance](../rules/RULE-002-sibling-target-weight-balance.md)),
+   and a Region's currency remains locked once it contains at least one asset
+   ([RULE-001 - Portfolio hierarchy structure, uniqueness, and numeric bounds](../rules/RULE-001-portfolio-hierarchy-structure-and-uniqueness.md)).
+5. The user deletes empty nodes directly, or deletes a non-empty Region, Asset
+   Class, or Strategy Bucket after explicit confirmation, cascade-deleting all
+   descendants underneath.
+6. The user enters or updates manual unit quotes for ticker-quoted assets and
+   manual foreign `FX Rate` values (until Issue #3 adds automatic free API
+   updates) and reviews local `Atual %` vs. `Meta %` at every level plus the
+   consolidated portfolio total in Base Currency, with any missing quote or FX
+   rate isolated as an explicit incomplete state rather than `NaN`
+   ([RULE-003 - Multi-currency valuation and local allocation](../rules/RULE-003-multi-currency-valuation-and-local-allocation.md)).
+
+## Alternative paths
+
+| ID | Step | Given | When | Then |
+|---|---|---|---|---|
+| A1 | 1 | A visitor is not signed in | The visitor navigates to the portfolio screen | No portfolio data is shown or writable; the Google Sign-In screen is presented ([DEC-001](../decisions/DEC-001-tech-stack-and-hosting.md)) |
+| A2 | 2 | A newly signed-in user has an empty portfolio | The user selects the optional starter template | An editable BR/EUA 4-level hierarchy modeled after the spreadsheet is created with 0 positions and can be freely renamed, edited, or deleted afterward |
+| A3 | 5 | Strategy Bucket `Ações Dividendos` contains Asset `ITUB4` | The user requests deletion of `Ações Dividendos` | An explicit confirmation prompt is shown; canceling keeps `Ações Dividendos` and `ITUB4` intact, while confirming cascade-deletes both |
+| A4 | 4 | Region `Brasil` uses currency `BRL` and contains Asset `ITUB4` | The user attempts to change `Brasil` currency to `USD` | The change is rejected and `Brasil` remains `BRL` ([RULE-001](../rules/RULE-001-portfolio-hierarchy-structure-and-uniqueness.md)) |
+| A5 | 1 | User A owns a portfolio and User B is signed in with a different account | User B attempts to read or modify User A's portfolio | Access is denied; User B can only view and modify User B's own portfolio ([DEC-001](../decisions/DEC-001-tech-stack-and-hosting.md)) |
+
+## Outcome
+
+- The authenticated user's 4-level portfolio hierarchy, local `Meta %` targets,
+  asset positions, and manual quotes/FX rates are persisted under their own
+  account, displaying accurate local `Atual %` values, clear unbalanced-weight
+  warnings, and explicit incomplete states whenever a quote or FX rate is
+  missing.
+
+## Boundaries
+
+- **Cash (`Caixa`) is out of scope for Issue #2:** Confirmed reason — `Caixa`
+  is used as "how much I should invest now" and will be modeled in a separate
+  contribution feature.
+- **Automatic external market-data / FX API updates are out of scope for Issue
+  #2:** Tracked separately in Issue #3 behind `MarketDataProvider`.
+- **Moving / re-parenting existing nodes across parents is out of scope for
+  Issue #2:** Deferred to a later ticket; nodes are edited in place or
+  deleted and recreated.
+- **Rebalance action status (`Aguardar`/`Aportar`), contribution simulation
+  (`Aporte`), and share-quantity rounding (`Quantidade a Alocar`) are out of
+  scope for Issue #2:** To be specified in future tickets building on this
+  hierarchy.
+
+## Verification
+
+| Path | Check |
+|---|---|
+| M | [portfolio-hierarchy.spec.ts](../../tests/e2e/portfolio-hierarchy.spec.ts) (`FLOW-001/M`) |
+| A1 | [auth-and-isolation.spec.ts](../../tests/e2e/auth-and-isolation.spec.ts) (`FLOW-001/A1`) |
+| A2 | [portfolio-hierarchy.spec.ts](../../tests/e2e/portfolio-hierarchy.spec.ts) (`FLOW-001/A2`) |
+| A3 | [portfolio-hierarchy.spec.ts](../../tests/e2e/portfolio-hierarchy.spec.ts) (`FLOW-001/A3`) |
+| A4 | [hierarchy-rules.spec.ts](../../tests/e2e/hierarchy-rules.spec.ts) (`FLOW-001/A4`) |
+| A5 | [auth-and-isolation.spec.ts](../../tests/e2e/auth-and-isolation.spec.ts) (`FLOW-001/A5`) |
+
+## Open questions
+
+- None currently open for Issue #2. (Owner: @VictorGVC)
+
+## Record details
+
+| Field | Value |
+|---|---|
+| Owner | @VictorGVC |
+| Last changed in | [PR #5](https://github.com/VictorGVC/sigma-storm-wallet/pull/5) |

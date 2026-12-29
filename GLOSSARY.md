@@ -1,4 +1,48 @@
 # Glossary
 
-Canonical domain terms for **sigma-storm-wallet**. Terms are added and
-confirmed by humans during `startup` and `investigate` (via `glossary`).
+Canonical domain terms for **sigma-storm-wallet**. Terms are confirmed by
+`@VictorGVC` during `investigate` and `capture`.
+
+- **Portfolio** (`Carteira`): A single signed-in user's complete collection of
+  regions, asset classes, strategy buckets, assets, and manual quote/FX entries.
+  _Relates to_: Base Currency, Region.
+- **Base Currency**: The single currency into which a Portfolio consolidates all
+  Region totals for cross-region valuation (default `BRL`).
+  _Relates to_: Portfolio, Region, FX Rate.
+- **Region**: The top-level hierarchy group inside a Portfolio (for example,
+  `Brasil` or `EUA`) that defines the Currency inherited by every descendant
+  level beneath it.
+  _Relates to_: Portfolio, Asset Class, Base Currency, FX Rate.
+- **Asset Class**: The second-level hierarchy group inside a Region (for
+  example, `Ações`, `Fundos Imobiliários`, `Renda Fixa`, `REITs`, or `ETFs`).
+  _Relates to_: Region, Strategy Bucket.
+- **Strategy Bucket**: The third-level hierarchy group inside an Asset Class
+  (for example, `Ações Dividendos` or `ETFs Base`) that holds individual Assets.
+  _Relates to_: Asset Class, Asset.
+- **Asset**: A fourth-level leaf holding inside a Strategy Bucket, valued in its
+  Region's currency as either a **Ticker-quoted Asset** (`Quantity * Quote`,
+  such as a stock, FII, REIT, or ETF) or a **Manual-value Asset** (a
+  user-entered balance, such as `Tesouro Selic` or `CDB`).
+  _Relates to_: Strategy Bucket, Quote, Target Weight, Actual Allocation.
+- **Target Weight** (`Meta %`): The desired percentage share (`0%` to `100%`)
+  assigned to a Region, Asset Class, Strategy Bucket, or Asset relative to its
+  immediate parent.
+  _Relates to_: Actual Allocation, Region, Asset Class, Strategy Bucket, Asset.
+- **Actual Allocation** (`Atual %`): The current percentage share of a Region,
+  Asset Class, Strategy Bucket, or Asset relative to its immediate parent's
+  total value (defaulting to `0%` when the parent total is `0`).
+  _Relates to_: Target Weight, Portfolio, Region, Asset Class, Strategy Bucket,
+  Asset.
+- **Quote** (`Cotação`): The unit market price of a Ticker-quoted Asset in its
+  Region's currency.
+  _Relates to_: Asset, FX Rate.
+- **FX Rate**: The conversion factor from a foreign Region's currency into the
+  Portfolio's Base Currency (for example, `USDBRL` converting `USD` into `BRL`).
+  _Relates to_: Region, Base Currency, Portfolio.
+
+## Record details
+
+| Field | Value |
+|---|---|
+| Owner | @VictorGVC |
+| Last changed in | [PR #5](https://github.com/VictorGVC/sigma-storm-wallet/pull/5) |
