@@ -1,0 +1,8 @@
+# Copy/update handles for real owners during `startup` and enable GitHub
+# branch protection requiring code-owner review.
+
+/GLOSSARY.md       @VictorGVC
+/docs/flows/       @VictorGVC
+/docs/rules/       @VictorGVC
+/docs/decisions/   @VictorGVC
+/docs/research/    @VictorGVC

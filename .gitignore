@@ -1,0 +1,7 @@
+.agents/worktrees/
+.worktrees/
+.agents/plugins/
+node_modules/
+.env
+.env.*
+!.env.example

@@ -1,0 +1,16 @@
+name: Spec-first knowledge and coverage check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  spec-first:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate knowledge docs and case coverage
+        run: node scripts/check-spec-first.mjs --mode=project --strict --report -
