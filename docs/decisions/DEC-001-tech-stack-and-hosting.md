@@ -41,4 +41,4 @@ None — connected to free **Google Cloud Starter Tier** project `folkloric-pact
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | Current branch - PR/MR pending |
+| Last changed in | [PR #1](https://github.com/VictorGVC/sigma-storm-wallet/pull/1) |
