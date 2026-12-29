@@ -34,7 +34,7 @@ Build **sigma-storm-wallet** as a **Next.js (App Router) + TypeScript + Tailwind
 
 ## Open questions
 
-- Confirm whether `google-cloud-agy-remote-beta` connects to a no-cost Starter Tier project or an existing GCP project once connected. (Owner: `@VictorGVC`)
+None — connected to free **Google Cloud Starter Tier** project `folkloric-pact-r4flp` (region `us-west2`, account `kickdfgh@gmail.com`; no billing attached).
 
 ## Record details
 

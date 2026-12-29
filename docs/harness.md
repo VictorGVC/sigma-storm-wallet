@@ -16,7 +16,7 @@ Completed during `startup`. Links meaningful stack/architecture choices to `DEC-
 |---|---|---|
 | Language & runtime | TypeScript / Node.js 22 | [DEC-001](decisions/DEC-001-tech-stack-and-hosting.md) |
 | Package manager & build | npm / Next.js (App Router) + Tailwind CSS | [DEC-001](decisions/DEC-001-tech-stack-and-hosting.md) |
-| Hosting | Google Cloud Run (Starter Tier; notify `@VictorGVC` before any billing) | [DEC-001](decisions/DEC-001-tech-stack-and-hosting.md) |
+| Hosting | Google Cloud Run (Starter Tier, `folkloric-pact-r4flp`, `us-west2`; notify `@VictorGVC` before any billing) | [DEC-001](decisions/DEC-001-tech-stack-and-hosting.md) |
 | Persistence & auth | Cloud Firestore (shared) + Firebase Auth (Google Sign-In) | [DEC-001](decisions/DEC-001-tech-stack-and-hosting.md) |
 | Market data | Pluggable `MarketDataProvider` port + manual fallback | [DEC-001](decisions/DEC-001-tech-stack-and-hosting.md) |
 
@@ -39,7 +39,7 @@ Completed during `startup`. Links meaningful stack/architecture choices to `DEC-
 ## 5. Quality, CI, and protection
 
 - **Lint / format / typecheck:** ESLint (`npm run lint`), Prettier (`npm run format:check`), `tsc --noEmit` (`npm run typecheck`)
-- **CI checks on every PR:** `.github/workflows/spec-first.yml` + PR CI job for lint, format check, typecheck, and Playwright E2E (to be wired when Next.js/Playwright app is scaffolded)
+- **CI checks on every PR:** `.github/workflows/spec-first.yml` and `.github/workflows/ci.yml` (lint, format check, typecheck, build, and Playwright E2E)
 - **Protected knowledge paths:** `.github/CODEOWNERS` on `/GLOSSARY.md`, `/docs/flows/`, `/docs/rules/`, `/docs/decisions/`, `/docs/research/`
 - **Independent rule/decision reviewers:** `@VictorGVC` (solo maintainer mode; external second-developer review unavailable unless a collaborator is added)
 
