@@ -28,10 +28,10 @@ over-allocated target splits immediately visible before relying on them.
 
 | Example | Check |
 |---|---|
-| E1 | No linked check |
-| E2 | No linked check |
-| E3 | No linked check |
-| E4 | No linked check |
+| E1 | [target-weights.spec.ts](../../tests/e2e/target-weights.spec.ts) (`RULE-002/E1`) |
+| E2 | [target-weights.spec.ts](../../tests/e2e/target-weights.spec.ts) (`RULE-002/E2`) |
+| E3 | [target-weights.spec.ts](../../tests/e2e/target-weights.spec.ts) (`RULE-002/E3`) |
+| E4 | [target-weights.spec.ts](../../tests/e2e/target-weights.spec.ts) (`RULE-002/E4`) |
 
 ## Open questions
 

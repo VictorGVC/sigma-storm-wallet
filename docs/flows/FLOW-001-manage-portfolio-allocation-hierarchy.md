@@ -88,12 +88,12 @@ Cite the main path as a whole as `FLOW-001/M`.
 
 | Path | Check |
 |---|---|
-| M | No linked check |
-| A1 | No linked check |
-| A2 | No linked check |
-| A3 | No linked check |
-| A4 | No linked check |
-| A5 | No linked check |
+| M | [portfolio-hierarchy.spec.ts](../../tests/e2e/portfolio-hierarchy.spec.ts) (`FLOW-001/M`) |
+| A1 | [auth-and-isolation.spec.ts](../../tests/e2e/auth-and-isolation.spec.ts) (`FLOW-001/A1`) |
+| A2 | [portfolio-hierarchy.spec.ts](../../tests/e2e/portfolio-hierarchy.spec.ts) (`FLOW-001/A2`) |
+| A3 | [portfolio-hierarchy.spec.ts](../../tests/e2e/portfolio-hierarchy.spec.ts) (`FLOW-001/A3`) |
+| A4 | [hierarchy-rules.spec.ts](../../tests/e2e/hierarchy-rules.spec.ts) (`FLOW-001/A4`) |
+| A5 | [auth-and-isolation.spec.ts](../../tests/e2e/auth-and-isolation.spec.ts) (`FLOW-001/A5`) |
 
 ## Open questions
 

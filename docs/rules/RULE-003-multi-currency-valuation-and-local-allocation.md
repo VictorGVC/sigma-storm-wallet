@@ -29,11 +29,11 @@ hiding valid local-currency positions.
 
 | Example | Check |
 |---|---|
-| E1 | No linked check |
-| E2 | No linked check |
-| E3 | No linked check |
-| E4 | No linked check |
-| E5 | No linked check |
+| E1 | [valuation.spec.ts](../../tests/e2e/valuation.spec.ts) (`RULE-003/E1`) |
+| E2 | [valuation.spec.ts](../../tests/e2e/valuation.spec.ts) (`RULE-003/E2`) |
+| E3 | [valuation.spec.ts](../../tests/e2e/valuation.spec.ts) (`RULE-003/E3`) |
+| E4 | [valuation.spec.ts](../../tests/e2e/valuation.spec.ts) (`RULE-003/E4`) |
+| E5 | [valuation.spec.ts](../../tests/e2e/valuation.spec.ts) (`RULE-003/E5`) |
 
 ## Open questions
 

@@ -96,16 +96,16 @@ maps to a change below:
 
 ## Tasks
 
-- [ ] Install dependencies (`npm ci`), read relevant Next.js 16 local guides in `node_modules/next/dist/docs/` per `AGENTS.md`, and configure `playwright.config.ts` `webServer.env` for deterministic test seams (changes #7).
-- [ ] Write failing Playwright E2E tests first covering all 21 tagged cases (`@FLOW-001/M`, `@FLOW-001/A1`–`A5`, `@RULE-001/E1`–`E6`, `@RULE-002/E1`–`E4`, `@RULE-003/E1`–`E5`) (changes #1–#6).
-- [ ] Implement pure domain modules in `src/domain/` (`portfolio.ts`, `valuation.ts`, `starter-template.ts`) with zero Next.js, Firebase, or network imports (changes #2–#6).
-- [ ] Implement application ports, use cases, `ManualMarketDataProvider`, `InMemoryPortfolioRepository` + `TestAuthVerifier` (test-mode gated), and `FirestorePortfolioRepository` + `FirebaseAuthVerifier` adapters wired via env vars (changes #1, #6, #7).
-- [ ] Implement Next.js App Router API routes (`/api/users/[uid]/portfolio`, `/api/users/[uid]/portfolio/actions`, test-only `/api/test/reset`) and portfolio workspace UI components (changes #1–#6).
-- [ ] Run full `test-run` (`npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build`, `npm run test:e2e`, `npm run check:spec`) and update `## Verification` links in `FLOW-001` and `RULE-001`–`RULE-003` (changes #8).
+- [x] Install dependencies (`npm ci`), read relevant Next.js 16 local guides in `node_modules/next/dist/docs/` per `AGENTS.md`, and configure `playwright.config.ts` `webServer.env` for deterministic test seams (changes #7).
+- [x] Write failing Playwright E2E tests first covering all 21 tagged cases (`@FLOW-001/M`, `@FLOW-001/A1`–`A5`, `@RULE-001/E1`–`E6`, `@RULE-002/E1`–`E4`, `@RULE-003/E1`–`E5`) (changes #1–#6).
+- [x] Implement pure domain modules in `src/domain/` (`portfolio.ts`, `valuation.ts`, `starter-template.ts`) with zero Next.js, Firebase, or network imports (changes #2–#6).
+- [x] Implement application ports, use cases, `ManualMarketDataProvider`, `InMemoryPortfolioRepository` + `TestAuthVerifier` (test-mode gated), and `FirestorePortfolioRepository` + `FirebaseAuthVerifier` adapters wired via env vars (changes #1, #6, #7).
+- [x] Implement Next.js App Router API routes (`/api/users/[uid]/portfolio`, `/api/users/[uid]/portfolio/actions`, test-only `/api/test/reset`) and portfolio workspace UI components (changes #1–#6).
+- [x] Run full `test-run` (`npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build`, `npm run test:e2e`, `npm run check:spec`) and update `## Verification` links in `FLOW-001` and `RULE-001`–`RULE-003` (changes #8).
 
-**PRs:** **One PR for Issue #2** (recommended for `--strict` CI compliance; awaiting `@VictorGVC` go-ahead). All 5 seams above are confirmed by `@VictorGVC`. Because `.github/workflows/spec-first.yml` runs `check-spec-first.mjs --mode=project --strict` on every push and PR, all 21 confirmed cases in the approved knowledge docs must ship with passing tagged Playwright E2E tests in the same PR.
+**PRs:** **One PR for Issue #2** (approved implicitly by `@VictorGVC` starting the build; all 5 seams confirmed). Because `.github/workflows/spec-first.yml` runs `check-spec-first.mjs --mode=project --strict` on every push and PR, all 21 confirmed cases in the approved knowledge docs ship with passing tagged Playwright E2E tests in this PR.
 
-Implementation starts once `@VictorGVC` confirms the 1-PR strategy and gives the go-ahead. Merging, deployment, database migration, and infrastructure apply remain separately gated on explicit human approval.
+Merging, deployment, database migration, and infrastructure apply remain separately gated on explicit human approval.
 
 ## Risks
 

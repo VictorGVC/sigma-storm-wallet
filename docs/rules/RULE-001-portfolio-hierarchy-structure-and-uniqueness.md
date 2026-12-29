@@ -35,12 +35,12 @@ values before valuation runs.
 
 | Example | Check |
 |---|---|
-| E1 | No linked check |
-| E2 | No linked check |
-| E3 | No linked check |
-| E4 | No linked check |
-| E5 | No linked check |
-| E6 | No linked check |
+| E1 | [hierarchy-rules.spec.ts](../../tests/e2e/hierarchy-rules.spec.ts) (`RULE-001/E1`) |
+| E2 | [hierarchy-rules.spec.ts](../../tests/e2e/hierarchy-rules.spec.ts) (`RULE-001/E2`) |
+| E3 | [hierarchy-rules.spec.ts](../../tests/e2e/hierarchy-rules.spec.ts) (`RULE-001/E3`) |
+| E4 | [hierarchy-rules.spec.ts](../../tests/e2e/hierarchy-rules.spec.ts) (`RULE-001/E4`) |
+| E5 | [hierarchy-rules.spec.ts](../../tests/e2e/hierarchy-rules.spec.ts) (`RULE-001/E5`) |
+| E6 | [hierarchy-rules.spec.ts](../../tests/e2e/hierarchy-rules.spec.ts) (`RULE-001/E6`) |
 
 ## Open questions
 
