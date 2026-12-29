@@ -1,0 +1,41 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// Collection users/{userId}/portfolios/{portfolioId} (currently portfolioId == "default")
+//   -> baseCurrency: string (required, e.g. "BRL", "USD", "EUR")
+//   -> regions: list (required, nested 4-level hierarchy: Region -> AssetClass -> StrategyBucket -> Asset)
+//   -> marketData: map (required, { quotes: map<string, number>, fxRates: map<string, number> })
+// All reads and writes in sigma-storm-wallet go through Next.js server API routes
+// (/api/users/[uid]/portfolio and /api/users/[uid]/portfolio/actions) using firebase-admin
+// after verifying the caller's Firebase ID token and enforcing RULE-001 through RULE-003.
+// The browser client (src/adapters/auth/firebase-client.ts) only uses Firebase Auth and
+// does not read or write Firestore directly.
+//
+// Access Matrix:
+// Collection /users/{userId}/portfolios/{portfolioId}:
+//   -> get, list: authenticated owner only (request.auth.uid == userId)
+//   -> create, update, delete: denied for clients (server-side firebase-admin only, so
+//      domain invariants and bounded schemas cannot be bypassed via direct client writes)
+// Collection /users/{userId} and all other paths:
+//   -> read, write: denied by default
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    match /users/{userId}/portfolios/{portfolioId} {
+      allow get, list: if isOwner(userId);
+      allow create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -12,3 +12,4 @@ README.md
 .github/ISSUE_TEMPLATE/
 .github/instructions/
 scripts/check-spec-first.mjs
+firebase-applet-config.json

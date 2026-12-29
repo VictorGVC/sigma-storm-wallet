@@ -10,9 +10,15 @@ function getAdminApp(): App {
   return initializeApp(projectId ? { projectId } : undefined);
 }
 
+function getDatabase() {
+  const app = getAdminApp();
+  const databaseId = process.env.FIRESTORE_DATABASE_ID?.trim();
+  return databaseId ? getFirestore(app, databaseId) : getFirestore(app);
+}
+
 export class FirestorePortfolioRepository implements PortfolioRepository {
   private docRef(uid: string) {
-    const db = getFirestore(getAdminApp());
+    const db = getDatabase();
     return db.collection("users").doc(uid).collection("portfolios").doc("default");
   }
 

@@ -15,6 +15,9 @@ This project uses the **spec-first** Antigravity plugin (`spec-first`,
 - Tracker & lanes: GitHub Issues in `VictorGVC/sigma-storm-wallet` using label-based
   6-lane mapping (`Backlog` = open without progress label, `investigate`,
   `implement`, `validate`, `blocked`, `Done` = closed); default assignee `@VictorGVC`.
+- Deploy gate label: `awaiting-deploy` — after a PR merges, if changes are not yet
+  deployed and verified live, apply `awaiting-deploy` and do **not** close the issue
+  to `Done` until deployment is live and verified.
 - Spec & coverage check: `node scripts/check-spec-first.mjs --mode=project --strict --report -`.
 - Protection & review: `.github/CODEOWNERS` protects `GLOSSARY.md` and `docs/`
   under `@VictorGVC` (solo-maintainer mode).

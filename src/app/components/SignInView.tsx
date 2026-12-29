@@ -5,7 +5,10 @@ import { signInWithGoogleClient } from "@/adapters/auth/firebase-client";
 
 interface SignInViewProps {
   testAuthEnabled: boolean;
-  onSignedIn: (uid: string, idToken: string | null) => void;
+  onSignedIn: (
+    user: { uid: string; email: string | null; displayName: string | null },
+    idToken: string | null,
+  ) => void;
 }
 
 export function SignInView({ testAuthEnabled, onSignedIn }: SignInViewProps) {
@@ -18,7 +21,14 @@ export function SignInView({ testAuthEnabled, onSignedIn }: SignInViewProps) {
     setBusy(true);
     try {
       const user = await signInWithGoogleClient();
-      onSignedIn(user.uid, user.idToken);
+      onSignedIn(
+        {
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName ?? user.email ?? user.uid,
+        },
+        user.idToken,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Google Sign-In failed.");
     } finally {
@@ -45,7 +55,7 @@ export function SignInView({ testAuthEnabled, onSignedIn }: SignInViewProps) {
         setError("Test sign-in failed.");
         return;
       }
-      onSignedIn(uid, null);
+      onSignedIn({ uid, email: null, displayName: uid }, null);
     } catch {
       setError("Test sign-in request failed.");
     } finally {

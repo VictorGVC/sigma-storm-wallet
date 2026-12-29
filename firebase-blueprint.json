@@ -1,0 +1,42 @@
+{
+  "entities": {
+    "Portfolio": {
+      "title": "Portfolio",
+      "description": "User-owned 4-level allocation hierarchy (Region -> Asset Class -> Strategy Bucket -> Asset) and manual market data entries, persisted server-side via Next.js API routes using firebase-admin.",
+      "type": "object",
+      "properties": {
+        "baseCurrency": {
+          "type": "string",
+          "description": "ISO currency code used for consolidated portfolio valuation (e.g. BRL, USD, EUR).",
+          "maxLength": 10
+        },
+        "regions": {
+          "type": "array",
+          "description": "Top-level regions containing nested assetClasses, strategyBuckets, and assets."
+        },
+        "marketData": {
+          "type": "object",
+          "description": "Manual unit quotes and FX rates keyed by ticker/pair.",
+          "properties": {
+            "quotes": {
+              "type": "object",
+              "description": "Map of uppercase ticker symbol to unit quote in the asset region currency."
+            },
+            "fxRates": {
+              "type": "object",
+              "description": "Map of currency pair (e.g. USDBRL) to positive exchange rate."
+            }
+          },
+          "required": ["quotes", "fxRates"]
+        }
+      },
+      "required": ["baseCurrency", "regions", "marketData"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/portfolios/{portfolioId}": {
+      "schema": "Portfolio",
+      "description": "Private user portfolio document (currently portfolioId = 'default'). Read/write operations are executed server-side via firebase-admin after verifying Firebase ID tokens; direct client reads are owner-only and direct client writes are denied."
+    }
+  }
+}
