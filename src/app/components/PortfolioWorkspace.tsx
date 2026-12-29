@@ -1,7 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { getCurrentIdToken, signOutGoogleClient } from "@/adapters/auth/firebase-client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  getCurrentIdToken,
+  signOutGoogleClient,
+  subscribeToFirebaseAuth,
+} from "@/adapters/auth/firebase-client";
 import type { PortfolioAction } from "@/domain/portfolio";
 import type { PortfolioView } from "@/application/portfolio-service";
 import { formatMoney, formatPercent, formatWeightWarning, parseNumberStrict } from "./format";
@@ -21,7 +25,8 @@ interface PortfolioWorkspaceProps {
 export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps) {
   const [initializing, setInitializing] = useState(true);
   const [user, setUser] = useState<SessionUser | null>(null);
-  const [idToken, setIdToken] = useState<string | null>(null);
+  const idTokenRef = useRef<string | null>(null);
+  const loadedUidRef = useRef<string | null>(null);
   const [view, setView] = useState<PortfolioView | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,56 +38,107 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
 
   const buildAuthHeaders = useCallback(
     async (tokenOverride?: string | null): Promise<Record<string, string>> => {
+      if (testAuthEnabled) return {};
       const token =
-        tokenOverride !== undefined ? tokenOverride : (idToken ?? (await getCurrentIdToken()));
-      return token ? { authorization: `Bearer ${token}` } : {};
+        tokenOverride !== undefined
+          ? tokenOverride
+          : ((await getCurrentIdToken()) ?? idTokenRef.current);
+      if (token) {
+        idTokenRef.current = token;
+        return { authorization: `Bearer ${token}` };
+      }
+      return {};
     },
-    [idToken],
+    [testAuthEnabled],
   );
 
   const loadPortfolio = useCallback(
     async (uid: string, tokenOverride?: string | null) => {
-      const headers = await buildAuthHeaders(tokenOverride);
-      const res = await fetch(`/api/users/${encodeURIComponent(uid)}/portfolio`, { headers });
-      if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(body.error ?? "Failed to load portfolio.");
-        return;
+      try {
+        const headers = await buildAuthHeaders(tokenOverride);
+        const res = await fetch(`/api/users/${encodeURIComponent(uid)}/portfolio`, { headers });
+        if (!res.ok) {
+          loadedUidRef.current = null;
+          const body = (await res.json().catch(() => ({}))) as { error?: string };
+          setError(body.error ?? "Failed to load portfolio.");
+          return;
+        }
+        const data = (await res.json()) as PortfolioView;
+        setView(data);
+        const nextFx: Record<string, string> = {};
+        for (const pair of data.evaluation.requiredFxPairs) {
+          nextFx[pair.pair] = pair.rate !== null ? String(pair.rate) : "";
+        }
+        setFxDrafts(nextFx);
+      } catch {
+        loadedUidRef.current = null;
+        setError("Network error while loading portfolio.");
       }
-      const data = (await res.json()) as PortfolioView;
-      setView(data);
-      const nextFx: Record<string, string> = {};
-      for (const pair of data.evaluation.requiredFxPairs) {
-        nextFx[pair.pair] = pair.rate !== null ? String(pair.rate) : "";
-      }
-      setFxDrafts(nextFx);
     },
     [buildAuthHeaders],
   );
 
   useEffect(() => {
     let active = true;
-    async function bootstrap() {
-      try {
-        const res = await fetch("/api/auth/me");
-        if (!res.ok) {
-          if (active) setUser(null);
+    if (testAuthEnabled) {
+      async function bootstrap() {
+        try {
+          const res = await fetch("/api/auth/me");
+          if (!res.ok) {
+            if (active) setUser(null);
+            return;
+          }
+          const data = (await res.json()) as { user: SessionUser };
+          if (active) {
+            setUser(data.user);
+            loadedUidRef.current = data.user.uid;
+            await loadPortfolio(data.user.uid, null);
+          }
+        } finally {
+          if (active) setInitializing(false);
+        }
+      }
+      void bootstrap();
+      return () => {
+        active = false;
+      };
+    }
+
+    const unsubscribe = subscribeToFirebaseAuth(
+      (firebaseUser) => {
+        if (!active) return;
+        if (!firebaseUser) {
+          idTokenRef.current = null;
+          loadedUidRef.current = null;
+          setUser(null);
+          setView(null);
+          setInitializing(false);
           return;
         }
-        const data = (await res.json()) as { user: SessionUser };
-        if (active) {
-          setUser(data.user);
-          await loadPortfolio(data.user.uid, null);
+        idTokenRef.current = firebaseUser.idToken;
+        setUser({
+          uid: firebaseUser.uid,
+          email: firebaseUser.email,
+          displayName: firebaseUser.displayName ?? firebaseUser.email ?? firebaseUser.uid,
+        });
+        setInitializing(false);
+        if (loadedUidRef.current !== firebaseUser.uid) {
+          loadedUidRef.current = firebaseUser.uid;
+          void loadPortfolio(firebaseUser.uid, firebaseUser.idToken);
         }
-      } finally {
-        if (active) setInitializing(false);
-      }
-    }
-    void bootstrap();
+      },
+      (authError) => {
+        if (!active) return;
+        setError(authError.message);
+        setInitializing(false);
+      },
+    );
+
     return () => {
       active = false;
+      unsubscribe();
     };
-  }, [loadPortfolio]);
+  }, [loadPortfolio, testAuthEnabled]);
 
   const runAction = useCallback(
     async (action: PortfolioAction): Promise<boolean> => {
@@ -121,11 +177,14 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
     [buildAuthHeaders, user],
   );
 
-  async function handleSignedIn(uid: string, token: string | null) {
+  async function handleSignedIn(signedInUser: SessionUser, token: string | null) {
     setError(null);
-    setIdToken(token);
-    setUser({ uid, email: null, displayName: uid });
-    await loadPortfolio(uid, token);
+    idTokenRef.current = token;
+    setUser(signedInUser);
+    if (loadedUidRef.current !== signedInUser.uid) {
+      loadedUidRef.current = signedInUser.uid;
+      await loadPortfolio(signedInUser.uid, token);
+    }
   }
 
   async function handleSignOut() {
@@ -139,8 +198,9 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
     } else {
       await signOutGoogleClient();
     }
+    idTokenRef.current = null;
+    loadedUidRef.current = null;
     setUser(null);
-    setIdToken(null);
     setView(null);
   }
 
@@ -170,7 +230,7 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
     return (
       <SignInView
         testAuthEnabled={testAuthEnabled}
-        onSignedIn={(uid, token) => void handleSignedIn(uid, token)}
+        onSignedIn={(signedInUser, token) => void handleSignedIn(signedInUser, token)}
       />
     );
   }
