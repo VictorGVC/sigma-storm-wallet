@@ -20,8 +20,10 @@ Investigation: [Issue #2](https://github.com/VictorGVC/sigma-storm-wallet/issues
   - Solo-maintainer mode per [docs/harness.md](../harness.md): external
     second-developer review is unavailable unless a collaborator is added.
 - **Blocking behavioral/contract questions:** None open. Four deliberate
-  exclusions are confirmed (`Caixa`, live external market-data / FX API in #3,
-  moving/re-parenting existing nodes, and rebalance/rounding rules).
+  exclusions are confirmed (`Caixa` tracked in
+  [Issue #4](https://github.com/VictorGVC/sigma-storm-wallet/issues/4), live
+  external market-data / FX API in #3, moving/re-parenting existing nodes, and
+  rebalance/rounding rules).
 - **Confirmed scope/criteria, validation approach, and coverage gaps:** All 21
   cases (`FLOW-001/M`, `FLOW-001/A1`–`A5`, `RULE-001/E1`–`E6`,
   `RULE-002/E1`–`E4`, `RULE-003/E1`–`E5`) are confirmed in Issue #2 and
@@ -30,7 +32,7 @@ Investigation: [Issue #2](https://github.com/VictorGVC/sigma-storm-wallet/issues
   `npm run format:check`, `npm run typecheck`, `npm run build`,
   `npm run test:e2e`).
 
-## Proposed seams (awaiting explicit confirmation)
+## Confirmed seams (confirmed by @VictorGVC)
 
 1. **HTTP/UI delivery seam (`src/app/` + Playwright `tests/e2e/`):** Exercises
    browser interactions, forms, confirmation dialogs, and Next.js App Router API
@@ -87,7 +89,10 @@ maps to a change below:
 
 - [DEC-001 - Tech stack, shared Firestore database, and no-cost Cloud Run hosting](../decisions/DEC-001-tech-stack-and-hosting.md): holds unchanged.
 - [docs/research/spreadsheet-baseline.md](../research/spreadsheet-baseline.md): remains an unverified research archive; only confirmed behavior in `FLOW-001` and `RULE-001`–`RULE-003` is implemented.
-- Deliberate exclusions (`Caixa`, live external market-data / FX API in #3, moving/re-parenting existing nodes, and rebalance/rounding rules) intentionally have no code in Issue #2.
+- Deliberate exclusions (`Caixa` tracked in
+  [Issue #4](https://github.com/VictorGVC/sigma-storm-wallet/issues/4), live
+  external market-data / FX API in #3, moving/re-parenting existing nodes, and
+  rebalance/rounding rules) intentionally have no code in Issue #2.
 
 ## Tasks
 
@@ -98,9 +103,9 @@ maps to a change below:
 - [ ] Implement Next.js App Router API routes (`/api/users/[uid]/portfolio`, `/api/users/[uid]/portfolio/actions`, test-only `/api/test/reset`) and portfolio workspace UI components (changes #1–#6).
 - [ ] Run full `test-run` (`npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build`, `npm run test:e2e`, `npm run check:spec`) and update `## Verification` links in `FLOW-001` and `RULE-001`–`RULE-003` (changes #8).
 
-**PRs:** **One PR for Issue #2** (recommended; awaiting `@VictorGVC` confirmation). Because `.github/workflows/spec-first.yml` runs `check-spec-first.mjs --mode=project --strict` on every push and PR, all 21 confirmed cases in the approved knowledge docs must ship with passing tagged Playwright E2E tests in the same PR.
+**PRs:** **One PR for Issue #2** (recommended for `--strict` CI compliance; awaiting `@VictorGVC` go-ahead). All 5 seams above are confirmed by `@VictorGVC`. Because `.github/workflows/spec-first.yml` runs `check-spec-first.mjs --mode=project --strict` on every push and PR, all 21 confirmed cases in the approved knowledge docs must ship with passing tagged Playwright E2E tests in the same PR.
 
-Preparing this spec does not authorize implementation until `@VictorGVC` explicitly confirms the proposed seams and PR strategy. Merging, deployment, database migration, and infrastructure apply remain separately gated on explicit human approval.
+Implementation starts once `@VictorGVC` confirms the 1-PR strategy and gives the go-ahead. Merging, deployment, database migration, and infrastructure apply remain separately gated on explicit human approval.
 
 ## Risks
 
