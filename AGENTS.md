@@ -1,7 +1,7 @@
 # sigma-storm-wallet: agent instructions
 
-This project uses the **spec-first** Antigravity plugin (`spec-first`, linked
-to `H:\repos\spec-first-workflow`).
+This project uses the **spec-first** Antigravity plugin (`spec-first`,
+[spec-first-workflow](https://github.com/VictorGVC/spec-first-workflow)).
 
 ## Spec-first
 
