@@ -46,5 +46,6 @@ Completed during `startup`. Links meaningful stack/architecture choices to `DEC-
 ## 6. Tracker and baseline knowledge
 
 - **Tracker & board:** GitHub Issues in `VictorGVC/sigma-storm-wallet` with label-based 6 lanes (`Backlog` = open without progress label, `investigate`, `implement`, `validate`, `blocked`, `Done` = closed); assignee `@VictorGVC`
+- **Deploy gate label:** `awaiting-deploy` — after a PR merges, if changes are not yet deployed and verified live, apply `awaiting-deploy` and do **not** close the issue to `Done` until deployment is live and verified.
 - **Issue template:** `.github/ISSUE_TEMPLATE/ticket.md`
 - **Baseline knowledge:** Unverified spreadsheet observations in [docs/research/spreadsheet-baseline.md](research/spreadsheet-baseline.md); `GLOSSARY.md` terms and business rules require `investigate` + `capture` and explicit `@VictorGVC` confirmation before any implementation
