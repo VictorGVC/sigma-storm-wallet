@@ -1,3 +1,5 @@
+import type { PortfolioMarketData } from "./market-data";
+
 export interface TickerAsset {
   id: string;
   kind: "ticker";
@@ -39,15 +41,12 @@ export interface Region {
   assetClasses: AssetClass[];
 }
 
-export interface ManualMarketData {
-  quotes: Record<string, number>;
-  fxRates: Record<string, number>;
-}
+export type ManualMarketData = PortfolioMarketData;
 
 export interface Portfolio {
   baseCurrency: string;
   regions: Region[];
-  marketData: ManualMarketData;
+  marketData: PortfolioMarketData;
 }
 
 export type PortfolioAction =
@@ -139,6 +138,8 @@ export function createEmptyPortfolio(baseCurrency = "BRL"): Portfolio {
     marketData: {
       quotes: {},
       fxRates: {},
+      apiQuotes: {},
+      apiFxRates: {},
     },
   };
 }
@@ -268,7 +269,11 @@ function collectDeletedTickersFromBucket(bucket: StrategyBucket): string[] {
 
 function removeQuotes(portfolio: Portfolio, tickers: string[]): void {
   for (const ticker of tickers) {
-    delete portfolio.marketData.quotes[normalizeTicker(ticker)];
+    const key = normalizeTicker(ticker);
+    delete portfolio.marketData.quotes[key];
+    if (portfolio.marketData.apiQuotes) {
+      delete portfolio.marketData.apiQuotes[key];
+    }
   }
 }
 

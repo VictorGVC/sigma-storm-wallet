@@ -1,5 +1,11 @@
 import type { AccessRequestRecord } from "@/domain/access-control";
-import type { ManualMarketData, Portfolio } from "@/domain/portfolio";
+import type {
+  FxRefreshCandidate,
+  MarketDataBatchResult,
+  MarketDataProviderCapabilities,
+  TickerRefreshCandidate,
+} from "@/domain/market-data";
+import type { Portfolio } from "@/domain/portfolio";
 
 export interface AuthenticatedUser {
   uid: string;
@@ -25,6 +31,14 @@ export interface AccessRequestRepository {
   reset?(normalizedEmail?: string): Promise<void>;
 }
 
+export interface MarketDataFetchRequest {
+  uid: string;
+  tickers: TickerRefreshCandidate[];
+  fxPairs: FxRefreshCandidate[];
+  now: Date;
+}
+
 export interface MarketDataProvider {
-  getMarketData(portfolio: Portfolio): Promise<ManualMarketData>;
+  getCapabilities(uid: string): MarketDataProviderCapabilities;
+  fetchBatch(request: MarketDataFetchRequest): Promise<MarketDataBatchResult>;
 }

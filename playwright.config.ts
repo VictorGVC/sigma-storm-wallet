@@ -25,6 +25,7 @@ export default defineConfig({
       AUTH_MODE: "test",
       NEXT_PUBLIC_AUTH_MODE: "test",
       STORAGE_MODE: "memory",
+      MARKET_DATA_MODE: "stub",
       APP_OWNER_EMAIL: "owner@test.local",
     },
   },

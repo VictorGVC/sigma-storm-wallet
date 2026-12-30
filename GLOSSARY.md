@@ -4,8 +4,9 @@ Canonical domain terms for **sigma-storm-wallet**. Terms are confirmed by
 `@VictorGVC` during `investigate` and `capture`.
 
 - **Portfolio** (`Carteira`): A single Approved User's complete collection of
-  regions, asset classes, strategy buckets, assets, and manual quote/FX entries.
-  _Relates to_: Approved User, Base Currency, Region.
+  regions, asset classes, strategy buckets, assets, and quote/FX entries
+  (API-fetched and manual overrides).
+  _Relates to_: Approved User, Base Currency, Region, Market Data Refresh.
 - **App Owner**: The administrator identified by the configured
   `APP_OWNER_EMAIL` environment variable who is always authorized to access
   their own Portfolio and manage user access approvals.
@@ -47,14 +48,23 @@ Canonical domain terms for **sigma-storm-wallet**. Terms are confirmed by
   Asset.
 - **Quote** (`Cotação`): The unit market price of a Ticker-quoted Asset in its
   Region's currency.
-  _Relates to_: Asset, FX Rate.
+  _Relates to_: Asset, FX Rate, Manual Override, Market Data Refresh.
 - **FX Rate**: The conversion factor from a foreign Region's currency into the
   Portfolio's Base Currency (for example, `USDBRL` converting `USD` into `BRL`).
-  _Relates to_: Region, Base Currency, Portfolio.
+  _Relates to_: Region, Base Currency, Portfolio, Manual Override, Market Data
+  Refresh.
+- **Manual Override** (`Sobrescrita Manual`): A user-entered `Quote` or
+  `FX Rate` that takes precedence over external API updates during a Market Data
+  Refresh until explicitly cleared by the user.
+  _Relates to_: Quote, FX Rate, Market Data Refresh.
+- **Market Data Refresh** (`Atualização de Cotações`): An explicit
+  user-triggered operation that fetches fresh `Quotes` and `FX Rates` from
+  configured free external providers and persists them to the user's Portfolio.
+  _Relates to_: Portfolio, Quote, FX Rate, Manual Override.
 
 ## Record details
 
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | [PR #9](https://github.com/VictorGVC/sigma-storm-wallet/pull/9) |
+| Last changed in | [PR #11](https://github.com/VictorGVC/sigma-storm-wallet/pull/11) |

@@ -3,12 +3,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { getCurrentIdToken, signOutGoogleClient } from "@/adapters/auth/firebase-client";
 import type { SessionAccess } from "@/application/access-control-service";
-import type { PortfolioView } from "@/application/portfolio-service";
+import type { PortfolioRefreshView, PortfolioView } from "@/application/portfolio-service";
 import type { AccessRequestRecord } from "@/domain/access-control";
+import type { MarketDataRefreshSummary, RefreshQuotaView } from "@/domain/market-data";
 import type { PortfolioAction } from "@/domain/portfolio";
 import { AccessManagementPanel } from "./AccessManagementPanel";
 import { AccessStatusView } from "./AccessStatusView";
-import { formatMoney, formatPercent, formatWeightWarning, parseNumberStrict } from "./format";
+import {
+  formatMoney,
+  formatPercent,
+  formatTimestampUtc,
+  formatWeightWarning,
+  parseNumberStrict,
+} from "./format";
 import { HierarchyTree } from "./HierarchyTree";
 import { SignInView } from "./SignInView";
 
@@ -31,6 +38,7 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
   const [view, setView] = useState<PortfolioView | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [refreshSummary, setRefreshSummary] = useState<MarketDataRefreshSummary | null>(null);
   const [showAccessPanel, setShowAccessPanel] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
 
@@ -197,8 +205,62 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
     [buildAuthHeaders, refreshSession, user],
   );
 
+  const handleRefreshQuotes = useCallback(async () => {
+    if (!user) return;
+    setError(null);
+    setRefreshSummary(null);
+    setBusy(true);
+    try {
+      const headers = await buildAuthHeaders();
+      const res = await fetch(
+        `/api/users/${encodeURIComponent(user.uid)}/portfolio/refresh-market-data`,
+        {
+          method: "POST",
+          headers,
+        },
+      );
+      if (res.status === 403) {
+        await refreshSession();
+        return;
+      }
+      const body = (await res.json().catch(() => ({}))) as Partial<PortfolioRefreshView> & {
+        error?: string;
+        refreshQuota?: RefreshQuotaView;
+      };
+      if (res.status === 429) {
+        setError(body.error ?? "Daily refresh limit reached.");
+        if (body.refreshQuota) {
+          setView((prev) => (prev ? { ...prev, refreshQuota: body.refreshQuota! } : prev));
+        }
+        return;
+      }
+      if (!res.ok || !body.portfolio || !body.evaluation || !body.refreshQuota) {
+        setError(body.error ?? "Failed to refresh market data.");
+        return;
+      }
+      setView({
+        portfolio: body.portfolio,
+        evaluation: body.evaluation,
+        refreshQuota: body.refreshQuota,
+      });
+      const nextFx: Record<string, string> = {};
+      for (const pair of body.evaluation.requiredFxPairs) {
+        nextFx[pair.pair] = pair.rate !== null ? String(pair.rate) : "";
+      }
+      setFxDrafts(nextFx);
+      if (body.refreshSummary) {
+        setRefreshSummary(body.refreshSummary);
+      }
+    } catch {
+      setError("Network error while refreshing market data.");
+    } finally {
+      setBusy(false);
+    }
+  }, [buildAuthHeaders, refreshSession, user]);
+
   async function handleSignedIn(_uid: string, token: string | null) {
     setError(null);
+    setRefreshSummary(null);
     setIdToken(token);
     await refreshSession(token);
   }
@@ -239,6 +301,7 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
 
   async function handleSignOut() {
     setError(null);
+    setRefreshSummary(null);
     if (testAuthEnabled) {
       await fetch("/api/test/auth", {
         method: "POST",
@@ -394,9 +457,84 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
         </div>
       )}
 
-      {portfolio && evaluation && (
+      {portfolio && evaluation && view && (
         <>
-          <section className="mt-6 grid gap-4 sm:grid-cols-2">
+          <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Market Data
+              </p>
+              <span
+                data-testid="refresh-quota-badge"
+                className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700"
+              >
+                {view.refreshQuota.unlimited
+                  ? "Unlimited refreshes"
+                  : `${view.refreshQuota.remaining} / ${view.refreshQuota.limit} refreshes left today`}
+              </span>
+            </div>
+            <button
+              type="button"
+              data-testid="refresh-market-data-btn"
+              disabled={busy}
+              onClick={() => void handleRefreshQuotes()}
+              className="rounded-md bg-emerald-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
+            >
+              Refresh quotes
+            </button>
+          </section>
+
+          {refreshSummary && (
+            <div
+              role="status"
+              data-testid="refresh-summary-banner"
+              className={`mt-4 flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-xs ${
+                refreshSummary.failed.length > 0 || refreshSummary.skipped.length > 0
+                  ? "border-amber-300 bg-amber-50 text-amber-950"
+                  : refreshSummary.updatedTickers.length === 0 &&
+                      refreshSummary.updatedFxPairs.length === 0
+                    ? "border-slate-300 bg-slate-50 text-slate-800"
+                    : "border-emerald-300 bg-emerald-50 text-emerald-950"
+              }`}
+            >
+              <div className="space-y-1">
+                {refreshSummary.updatedTickers.length === 0 &&
+                refreshSummary.updatedFxPairs.length === 0 &&
+                refreshSummary.failed.length === 0 &&
+                refreshSummary.skipped.length === 0 ? (
+                  <p className="font-medium">No eligible tickers or FX pairs to refresh.</p>
+                ) : (
+                  <>
+                    <p className="font-medium">
+                      Updated {refreshSummary.updatedTickers.length} quote(s) and{" "}
+                      {refreshSummary.updatedFxPairs.length} FX pair(s).
+                    </p>
+                    {refreshSummary.failed.length > 0 && (
+                      <p>
+                        Failed:{" "}
+                        {refreshSummary.failed.map((f) => `${f.symbol} (${f.reason})`).join("; ")}
+                      </p>
+                    )}
+                    {refreshSummary.skipped.length > 0 && (
+                      <p>
+                        Skipped:{" "}
+                        {refreshSummary.skipped.map((s) => `${s.symbol} (${s.message})`).join("; ")}
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setRefreshSummary(null)}
+                className="rounded px-2 py-0.5 font-medium hover:bg-black/5"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          <section className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
               <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
                 Consolidated Total ({evaluation.baseCurrency})
@@ -454,7 +592,7 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
               className="mt-5 rounded-xl border border-slate-200 bg-white p-4"
             >
               <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Manual FX Rates
+                FX Rates
               </h2>
               <div className="mt-3 flex flex-wrap gap-4">
                 {evaluation.requiredFxPairs.map((fx) => (
@@ -512,6 +650,34 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
                     >
                       Clear FX
                     </button>
+                    {fx.source && (
+                      <span
+                        data-testid={`fx-source-${fx.pair}`}
+                        className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                          fx.source === "manual"
+                            ? "bg-indigo-50 text-indigo-800"
+                            : "bg-emerald-50 text-emerald-800"
+                        }`}
+                      >
+                        {fx.source === "manual" ? "Manual" : `API · ${fx.provider}`}
+                      </span>
+                    )}
+                    {fx.fetchedAt && (
+                      <span
+                        data-testid={`fx-fetched-at-${fx.pair}`}
+                        className="text-[11px] text-slate-500"
+                      >
+                        {formatTimestampUtc(fx.fetchedAt)}
+                      </span>
+                    )}
+                    {fx.stale && (
+                      <span
+                        data-testid={`fx-stale-${fx.pair}`}
+                        className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-900"
+                      >
+                        Stale (&gt;24h)
+                      </span>
+                    )}
                   </form>
                 ))}
               </div>

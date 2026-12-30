@@ -2,6 +2,7 @@ import {
   getAccessControlService,
   getAuthVerifier,
   getPortfolioService,
+  resolveNowForRequest,
   resolveOwnerEmailForRequest,
 } from "@/adapters/container";
 import type { PortfolioAction } from "@/domain/portfolio";
@@ -58,7 +59,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ uid
     );
   }
 
-  const result = await getPortfolioService().applyAction(targetUid, body as PortfolioAction);
+  const result = await getPortfolioService().applyAction(targetUid, body as PortfolioAction, {
+    isOwner: access.isOwner,
+    now: resolveNowForRequest(request),
+  });
   if (!result.ok) {
     return NextResponse.json(
       {

@@ -1,4 +1,11 @@
-import { fxPairKey, normalizeTicker, type ManualMarketData, type Portfolio } from "./portfolio";
+import {
+  resolveFxEntry,
+  resolveQuoteEntry,
+  type MarketDataProviderId,
+  type PortfolioMarketData,
+  type QuoteSource,
+} from "./market-data";
+import { fxPairKey, normalizeTicker, type Portfolio } from "./portfolio";
 
 export interface WeightBalance {
   status: "empty" | "balanced" | "under" | "over";
@@ -10,6 +17,11 @@ export interface AssetEvaluation {
   id: string;
   currency: string;
   unitQuote: number | null;
+  quoteSource: QuoteSource | null;
+  quoteFetchedAt: string | null;
+  quoteProvider: MarketDataProviderId | null;
+  quoteStale: boolean;
+  hasApiQuoteFallback: boolean;
   localValue: number | null;
   atualPercent: number | null;
   incomplete: boolean;
@@ -47,6 +59,11 @@ export interface RegionEvaluation {
   baseTotal: number | null;
   fxPair: string | null;
   fxRate: number | null;
+  fxSource: QuoteSource | null;
+  fxFetchedAt: string | null;
+  fxProvider: MarketDataProviderId | null;
+  fxStale: boolean;
+  hasApiFxFallback: boolean;
   fxMissing: boolean;
   atualPercent: number | null;
   weightBalance: WeightBalance;
@@ -66,6 +83,11 @@ export interface PortfolioEvaluation {
     fromCurrency: string;
     toCurrency: string;
     rate: number | null;
+    source: QuoteSource | null;
+    fetchedAt: string | null;
+    provider: MarketDataProviderId | null;
+    stale: boolean;
+    hasApiFallback: boolean;
   }>;
   weightBalance: WeightBalance;
   regions: Record<string, RegionEvaluation>;
@@ -122,7 +144,8 @@ function computeLocalPercent(value: number | null, parentTotal: number | null): 
 
 export function evaluatePortfolio(
   portfolio: Portfolio,
-  marketData: ManualMarketData,
+  marketData: PortfolioMarketData = portfolio.marketData,
+  now: Date = new Date(),
 ): PortfolioEvaluation {
   const baseCurrency = portfolio.baseCurrency.toUpperCase();
   const regionsEval: Record<string, RegionEvaluation> = {};
@@ -130,7 +153,17 @@ export function evaluatePortfolio(
   const allMissingFxPairs: string[] = [];
   const fxPairsMap = new Map<
     string,
-    { pair: string; fromCurrency: string; toCurrency: string; rate: number | null }
+    {
+      pair: string;
+      fromCurrency: string;
+      toCurrency: string;
+      rate: number | null;
+      source: QuoteSource | null;
+      fetchedAt: string | null;
+      provider: MarketDataProviderId | null;
+      stale: boolean;
+      hasApiFallback: boolean;
+    }
   >();
 
   let canComputePortfolioTotal = true;
@@ -140,18 +173,22 @@ export function evaluatePortfolio(
     const currency = region.currency.toUpperCase();
     const isForeign = currency !== baseCurrency;
     const fxPair = isForeign ? fxPairKey(currency, baseCurrency) : null;
-    const rawFxRate = fxPair ? marketData.fxRates[fxPair] : 1;
-    const hasValidFx =
-      !isForeign || (typeof rawFxRate === "number" && Number.isFinite(rawFxRate) && rawFxRate > 0);
-    const fxRate = hasValidFx ? (isForeign ? rawFxRate : 1) : null;
+    const resolvedFx = fxPair ? resolveFxEntry(marketData, fxPair, now) : null;
+    const hasValidFx = !isForeign || (resolvedFx !== null && resolvedFx.value !== null);
+    const fxRate = hasValidFx ? (isForeign ? resolvedFx!.value : 1) : null;
     const fxMissing = isForeign && !hasValidFx;
 
-    if (fxPair && !fxPairsMap.has(fxPair)) {
+    if (fxPair && resolvedFx && !fxPairsMap.has(fxPair)) {
       fxPairsMap.set(fxPair, {
         pair: fxPair,
         fromCurrency: currency,
         toCurrency: baseCurrency,
         rate: fxRate,
+        source: resolvedFx.source,
+        fetchedAt: resolvedFx.fetchedAt,
+        provider: resolvedFx.provider,
+        stale: resolvedFx.stale,
+        hasApiFallback: resolvedFx.hasApiFallback,
       });
     }
     if (fxMissing && fxPair) {
@@ -182,6 +219,11 @@ export function evaluatePortfolio(
               id: asset.id,
               currency,
               unitQuote: null,
+              quoteSource: null,
+              quoteFetchedAt: null,
+              quoteProvider: null,
+              quoteStale: false,
+              hasApiQuoteFallback: false,
               localValue: val,
               atualPercent: null,
               incomplete: false,
@@ -190,27 +232,35 @@ export function evaluatePortfolio(
             bucketLocalSum += val;
           } else {
             const ticker = normalizeTicker(asset.ticker);
-            const rawQuote = marketData.quotes[ticker];
-            const hasValidQuote =
-              typeof rawQuote === "number" && Number.isFinite(rawQuote) && rawQuote >= 0;
-            if (!hasValidQuote) {
+            const resolvedQuote = resolveQuoteEntry(marketData, ticker, now);
+            if (resolvedQuote.value === null) {
               bucketMissingTickers.push(ticker);
               bucketLocalComplete = false;
               assetsEval[asset.id] = {
                 id: asset.id,
                 currency,
                 unitQuote: null,
+                quoteSource: null,
+                quoteFetchedAt: null,
+                quoteProvider: null,
+                quoteStale: false,
+                hasApiQuoteFallback: resolvedQuote.hasApiFallback,
                 localValue: null,
                 atualPercent: null,
                 incomplete: true,
                 missingTickers: [ticker],
               };
             } else {
-              const val = asset.quantity * rawQuote;
+              const val = asset.quantity * resolvedQuote.value;
               assetsEval[asset.id] = {
                 id: asset.id,
                 currency,
-                unitQuote: rawQuote,
+                unitQuote: resolvedQuote.value,
+                quoteSource: resolvedQuote.source,
+                quoteFetchedAt: resolvedQuote.fetchedAt,
+                quoteProvider: resolvedQuote.provider,
+                quoteStale: resolvedQuote.stale,
+                hasApiQuoteFallback: resolvedQuote.hasApiFallback,
                 localValue: val,
                 atualPercent: null,
                 incomplete: false,
@@ -314,6 +364,11 @@ export function evaluatePortfolio(
       baseTotal: regionBaseTotal,
       fxPair,
       fxRate,
+      fxSource: resolvedFx?.source ?? null,
+      fxFetchedAt: resolvedFx?.fetchedAt ?? null,
+      fxProvider: resolvedFx?.provider ?? null,
+      fxStale: resolvedFx?.stale ?? false,
+      hasApiFxFallback: resolvedFx?.hasApiFallback ?? false,
       fxMissing,
       atualPercent: null,
       weightBalance: evaluateWeightBalance(region.assetClasses),
