@@ -1,9 +1,18 @@
-import type { AuthVerifier, MarketDataProvider, PortfolioRepository } from "@/application/ports";
+import { AccessControlService } from "@/application/access-control-service";
+import type {
+  AccessRequestRepository,
+  AuthVerifier,
+  MarketDataProvider,
+  PortfolioRepository,
+} from "@/application/ports";
 import { PortfolioService } from "@/application/portfolio-service";
+import { resolveConfiguredOwnerEmail } from "@/domain/access-control";
 import { FirebaseAuthVerifier } from "./auth/firebase-auth-verifier";
-import { TestAuthVerifier } from "./auth/test-auth-verifier";
+import { TEST_OWNER_EMAIL_HEADER, TestAuthVerifier } from "./auth/test-auth-verifier";
+import { FirestoreAccessRequestRepository } from "./firestore/firestore-access-request-repository";
 import { FirestorePortfolioRepository } from "./firestore/firestore-portfolio-repository";
 import { ManualMarketDataProvider } from "./market-data/manual-market-data-provider";
+import { InMemoryAccessRequestRepository } from "./memory/in-memory-access-request-repository";
 import { InMemoryPortfolioRepository } from "./memory/in-memory-portfolio-repository";
 
 export function isTestAuthEnabled(): boolean {
@@ -22,6 +31,23 @@ export function getPortfolioRepository(): PortfolioRepository {
   return isMemoryStorageEnabled()
     ? new InMemoryPortfolioRepository()
     : new FirestorePortfolioRepository();
+}
+
+export function getAccessRequestRepository(): AccessRequestRepository {
+  return isMemoryStorageEnabled()
+    ? new InMemoryAccessRequestRepository()
+    : new FirestoreAccessRequestRepository();
+}
+
+export function getAccessControlService(): AccessControlService {
+  return new AccessControlService(getAccessRequestRepository());
+}
+
+export function resolveOwnerEmailForRequest(request: Request): string | null {
+  if (isTestAuthEnabled() && request.headers.has(TEST_OWNER_EMAIL_HEADER)) {
+    return resolveConfiguredOwnerEmail(request.headers.get(TEST_OWNER_EMAIL_HEADER));
+  }
+  return resolveConfiguredOwnerEmail(process.env.APP_OWNER_EMAIL);
 }
 
 export function getMarketDataProvider(): MarketDataProvider {

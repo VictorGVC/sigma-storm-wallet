@@ -44,13 +44,13 @@ avoids irreversible data loss if access is paused and later restored.
 
 | Example | Check |
 |---|---|
-| E1 | No linked check |
-| E2 | No linked check |
-| E3 | No linked check |
-| E4 | No linked check |
-| E5 | No linked check |
-| E6 | No linked check |
-| E7 | No linked check |
+| E1 | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`RULE-004/E1`) |
+| E2 | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`RULE-004/E2`) |
+| E3 | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`RULE-004/E3`) |
+| E4 | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`RULE-004/E4`) |
+| E5 | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`RULE-004/E5`) |
+| E6 | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`RULE-004/E6`) |
+| E7 | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`RULE-004/E7`) |
 
 ## Open questions
 

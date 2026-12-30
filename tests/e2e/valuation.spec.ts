@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { mustAction, nodeLocator, resetUser, signInAs, uniqueUid } from "./helpers";
+import { mustAction, nodeLocator, setupApprovedUser, signInAs, uniqueUid } from "./helpers";
 
 test(
   "RULE-003/E1 - consolidates multi-currency regions and computes local Atual %",
   { tag: ["@RULE-003/E1"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r3e1");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const br = await mustAction(request, uid, {
       type: "createRegion",
@@ -123,7 +123,7 @@ test(
   { tag: ["@RULE-003/E2"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r3e2");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const br = await mustAction(request, uid, {
       type: "createRegion",
@@ -188,7 +188,7 @@ test(
   { tag: ["@RULE-003/E3"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r3e3");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const br = await mustAction(request, uid, {
       type: "createRegion",
@@ -282,7 +282,7 @@ test(
   { tag: ["@RULE-003/E4"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r3e4");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const br = await mustAction(request, uid, {
       type: "createRegion",
@@ -398,7 +398,7 @@ test(
   { tag: ["@RULE-003/E5"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r3e5");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const br = await mustAction(request, uid, {
       type: "createRegion",

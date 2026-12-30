@@ -117,12 +117,12 @@ maps to a change below:
 
 ## Tasks
 
-- [ ] Move Issue #8 to `implement`, install dependencies (`npm ci`), inspect Next.js 16 docs, configure `playwright.config.ts` `APP_OWNER_EMAIL`, and commit this spec (changes #3, #8 prep).
-- [ ] Write failing Playwright E2E tests first covering `FLOW-001/A5` (App Owner isolation), `FLOW-001/A6`, `FLOW-002/M|A1..A5`, and `RULE-004/E1..E7`, and update existing E2E helpers to approve test users through the real owner API (changes #4, #5, #6).
-- [ ] Implement pure domain module `src/domain/access-control.ts`, update `src/application/ports.ts`, and implement `src/application/access-control-service.ts` (changes #1, #2).
-- [ ] Implement auth/persistence adapters, container wiring, API routes (`/api/auth/me`, `/api/access/request`, `/api/admin/access`, portfolio routes, test routes), `.env.example`, and deny-all `firestore.rules` audited via `firebase-rules-auditor` (changes #2, #3, #4, #7).
-- [ ] Implement `AccessStatusView`, `AccessManagementPanel`, and `PortfolioWorkspace` integration (changes #5).
-- [ ] Update `## Verification` links in `FLOW-001`, `FLOW-002`, and `RULE-004`; run `lint`, `format:check`, `typecheck`, `build`, `test:e2e`, and strict `check-spec-first.mjs`; open PR and move Issue #8 to `validate` (changes #8).
+- [x] Move Issue #8 to `implement`, install dependencies (`npm ci`), inspect Next.js 16 docs, configure `playwright.config.ts` `APP_OWNER_EMAIL`, and commit this spec (changes #3, #8 prep).
+- [x] Write failing Playwright E2E tests first covering `FLOW-001/A5` (App Owner isolation), `FLOW-001/A6`, `FLOW-002/M|A1..A5`, and `RULE-004/E1..E7`, and update existing E2E helpers to approve test users through the real owner API (changes #4, #5, #6).
+- [x] Implement pure domain module `src/domain/access-control.ts`, update `src/application/ports.ts`, and implement `src/application/access-control-service.ts` (changes #1, #2).
+- [x] Implement auth/persistence adapters, container wiring, API routes (`/api/auth/me`, `/api/access/request`, `/api/admin/access`, portfolio routes, test routes), `.env.example`, and deny-all `firestore.rules` audited via `firebase-rules-auditor` (changes #2, #3, #4, #7).
+- [x] Implement `AccessStatusView`, `AccessManagementPanel`, and `PortfolioWorkspace` integration (changes #5).
+- [x] Update `## Verification` links in `FLOW-001`, `FLOW-002`, and `RULE-004`; run `lint`, `format:check`, `typecheck`, `build`, `test:e2e`, and strict `check-spec-first.mjs`; open PR and move Issue #8 to `validate` (changes #8).
 
 **PRs:** **One PR for Issue #8** (explicitly confirmed by `@VictorGVC` alongside all 6 seams). Because `.github/workflows/spec-first.yml` runs `check-spec-first.mjs --mode=project --strict` on every push and PR, all 14 new confirmed cases ship with passing tagged Playwright E2E tests in this PR.
 

@@ -103,7 +103,7 @@ Cite the main path as a whole as `FLOW-001/M`.
 | A3 | [portfolio-hierarchy.spec.ts](../../tests/e2e/portfolio-hierarchy.spec.ts) (`FLOW-001/A3`) |
 | A4 | [hierarchy-rules.spec.ts](../../tests/e2e/hierarchy-rules.spec.ts) (`FLOW-001/A4`) |
 | A5 | [auth-and-isolation.spec.ts](../../tests/e2e/auth-and-isolation.spec.ts) (`FLOW-001/A5`) |
-| A6 | No linked check |
+| A6 | [auth-and-isolation.spec.ts](../../tests/e2e/auth-and-isolation.spec.ts) (`FLOW-001/A6`) |
 
 ## Open questions
 

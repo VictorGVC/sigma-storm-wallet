@@ -2,8 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getCurrentIdToken, signOutGoogleClient } from "@/adapters/auth/firebase-client";
-import type { PortfolioAction } from "@/domain/portfolio";
+import type { SessionAccess } from "@/application/access-control-service";
 import type { PortfolioView } from "@/application/portfolio-service";
+import type { AccessRequestRecord } from "@/domain/access-control";
+import type { PortfolioAction } from "@/domain/portfolio";
+import { AccessManagementPanel } from "./AccessManagementPanel";
+import { AccessStatusView } from "./AccessStatusView";
 import { formatMoney, formatPercent, formatWeightWarning, parseNumberStrict } from "./format";
 import { HierarchyTree } from "./HierarchyTree";
 import { SignInView } from "./SignInView";
@@ -12,6 +16,7 @@ interface SessionUser {
   uid: string;
   email: string | null;
   displayName: string | null;
+  emailVerified?: boolean;
 }
 
 interface PortfolioWorkspaceProps {
@@ -21,10 +26,13 @@ interface PortfolioWorkspaceProps {
 export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps) {
   const [initializing, setInitializing] = useState(true);
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [access, setAccess] = useState<SessionAccess | null>(null);
   const [idToken, setIdToken] = useState<string | null>(null);
   const [view, setView] = useState<PortfolioView | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showAccessPanel, setShowAccessPanel] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
 
   const [regionName, setRegionName] = useState("");
   const [regionCurrency, setRegionCurrency] = useState("BRL");
@@ -41,13 +49,15 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
   );
 
   const loadPortfolio = useCallback(
-    async (uid: string, tokenOverride?: string | null) => {
+    async (uid: string, tokenOverride?: string | null): Promise<number> => {
       const headers = await buildAuthHeaders(tokenOverride);
       const res = await fetch(`/api/users/${encodeURIComponent(uid)}/portfolio`, { headers });
       if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(body.error ?? "Failed to load portfolio.");
-        return;
+        if (res.status !== 403) {
+          const body = (await res.json().catch(() => ({}))) as { error?: string };
+          setError(body.error ?? "Failed to load portfolio.");
+        }
+        return res.status;
       }
       const data = (await res.json()) as PortfolioView;
       setView(data);
@@ -56,23 +66,85 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
         nextFx[pair.pair] = pair.rate !== null ? String(pair.rate) : "";
       }
       setFxDrafts(nextFx);
+      return res.status;
     },
     [buildAuthHeaders],
+  );
+
+  const loadPendingCount = useCallback(
+    async (tokenOverride?: string | null) => {
+      const headers = await buildAuthHeaders(tokenOverride);
+      const res = await fetch("/api/admin/access", { headers });
+      if (!res.ok) return;
+      const body = (await res.json().catch(() => ({}))) as { requests?: AccessRequestRecord[] };
+      setPendingCount((body.requests ?? []).filter((r) => r.status === "pending").length);
+    },
+    [buildAuthHeaders],
+  );
+
+  const refreshSession = useCallback(
+    async (tokenOverride?: string | null) => {
+      const headers = await buildAuthHeaders(tokenOverride);
+      const res = await fetch("/api/auth/me", { headers });
+      if (!res.ok) {
+        setUser(null);
+        setAccess(null);
+        setView(null);
+        setShowAccessPanel(false);
+        setPendingCount(0);
+        return;
+      }
+      const data = (await res.json()) as { user: SessionUser; access: SessionAccess };
+      setUser(data.user);
+      setAccess(data.access);
+      if (data.access.canAccessPortfolio) {
+        const status = await loadPortfolio(data.user.uid, tokenOverride);
+        if (status === 403) {
+          setView(null);
+          return;
+        }
+        if (data.access.isOwner) {
+          await loadPendingCount(tokenOverride);
+        } else {
+          setShowAccessPanel(false);
+          setPendingCount(0);
+        }
+      } else {
+        setView(null);
+        setShowAccessPanel(false);
+        setPendingCount(0);
+      }
+    },
+    [buildAuthHeaders, loadPendingCount, loadPortfolio],
   );
 
   useEffect(() => {
     let active = true;
     async function bootstrap() {
       try {
-        const res = await fetch("/api/auth/me");
+        const token = await getCurrentIdToken();
+        const headers: Record<string, string> = token ? { authorization: `Bearer ${token}` } : {};
+        const res = await fetch("/api/auth/me", { headers });
         if (!res.ok) {
-          if (active) setUser(null);
+          if (active) {
+            setUser(null);
+            setAccess(null);
+            setView(null);
+          }
           return;
         }
-        const data = (await res.json()) as { user: SessionUser };
-        if (active) {
-          setUser(data.user);
-          await loadPortfolio(data.user.uid, null);
+        const data = (await res.json()) as { user: SessionUser; access: SessionAccess };
+        if (!active) return;
+        setIdToken(token);
+        setUser(data.user);
+        setAccess(data.access);
+        if (data.access.canAccessPortfolio) {
+          await loadPortfolio(data.user.uid, token);
+          if (data.access.isOwner) {
+            await loadPendingCount(token);
+          }
+        } else {
+          setView(null);
         }
       } finally {
         if (active) setInitializing(false);
@@ -82,7 +154,7 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
     return () => {
       active = false;
     };
-  }, [loadPortfolio]);
+  }, [loadPendingCount, loadPortfolio]);
 
   const runAction = useCallback(
     async (action: PortfolioAction): Promise<boolean> => {
@@ -99,6 +171,10 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
           headers,
           body: JSON.stringify(action),
         });
+        if (res.status === 403) {
+          await refreshSession();
+          return false;
+        }
         const body = (await res.json().catch(() => ({}))) as PortfolioView & { error?: string };
         if (!res.ok) {
           setError(body.error ?? "Action failed.");
@@ -118,14 +194,47 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
         setBusy(false);
       }
     },
-    [buildAuthHeaders, user],
+    [buildAuthHeaders, refreshSession, user],
   );
 
-  async function handleSignedIn(uid: string, token: string | null) {
+  async function handleSignedIn(_uid: string, token: string | null) {
     setError(null);
     setIdToken(token);
-    setUser({ uid, email: null, displayName: uid });
-    await loadPortfolio(uid, token);
+    await refreshSession(token);
+  }
+
+  async function handleRefreshStatus() {
+    setError(null);
+    setBusy(true);
+    try {
+      await refreshSession();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRequestAccessAgain() {
+    setError(null);
+    setBusy(true);
+    try {
+      const headers = await buildAuthHeaders();
+      const res = await fetch("/api/access/request", { method: "POST", headers });
+      const body = (await res.json().catch(() => ({}))) as {
+        user?: SessionUser;
+        access?: SessionAccess;
+        error?: string;
+      };
+      if (!res.ok) {
+        setError(body.error ?? "Failed to request access.");
+        return;
+      }
+      if (body.user) setUser(body.user);
+      if (body.access) setAccess(body.access);
+    } catch {
+      setError("Network error while requesting access.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function handleSignOut() {
@@ -140,8 +249,11 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
       await signOutGoogleClient();
     }
     setUser(null);
+    setAccess(null);
     setIdToken(null);
     setView(null);
+    setShowAccessPanel(false);
+    setPendingCount(0);
   }
 
   async function handleAddRegion(event: React.FormEvent) {
@@ -166,11 +278,25 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
     );
   }
 
-  if (!user) {
+  if (!user || !access) {
     return (
       <SignInView
         testAuthEnabled={testAuthEnabled}
         onSignedIn={(uid, token) => void handleSignedIn(uid, token)}
+      />
+    );
+  }
+
+  if (!access.canAccessPortfolio && access.status !== "approved") {
+    return (
+      <AccessStatusView
+        status={access.status}
+        email={user.email}
+        busy={busy}
+        error={error}
+        onRefresh={() => void handleRefreshStatus()}
+        onRequestAgain={() => void handleRequestAccessAgain()}
+        onSignOut={() => void handleSignOut()}
       />
     );
   }
@@ -194,6 +320,24 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
+          {access.isOwner && (
+            <button
+              type="button"
+              data-testid="open-access-management-btn"
+              onClick={() => setShowAccessPanel((prev) => !prev)}
+              className="inline-flex items-center gap-2 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-900 hover:bg-emerald-100"
+            >
+              <span>Access Management</span>
+              {pendingCount > 0 && (
+                <span
+                  data-testid="pending-access-count"
+                  className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-white"
+                >
+                  {pendingCount}
+                </span>
+              )}
+            </button>
+          )}
           <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
             Base currency
             <select
@@ -217,6 +361,7 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
           </span>
           <button
             type="button"
+            data-testid="signout-btn"
             onClick={() => void handleSignOut()}
             className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
@@ -224,6 +369,13 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
           </button>
         </div>
       </header>
+
+      {access.isOwner && showAccessPanel && (
+        <AccessManagementPanel
+          buildAuthHeaders={buildAuthHeaders}
+          onPendingCountChange={setPendingCount}
+        />
+      )}
 
       {error && (
         <div

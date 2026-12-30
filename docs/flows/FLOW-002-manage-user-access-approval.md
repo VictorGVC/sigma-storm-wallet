@@ -81,12 +81,12 @@ Cite the main path as a whole as `FLOW-002/M`.
 
 | Path | Check |
 |---|---|
-| M | No linked check |
-| A1 | No linked check |
-| A2 | No linked check |
-| A3 | No linked check |
-| A4 | No linked check |
-| A5 | No linked check |
+| M | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`FLOW-002/M`) |
+| A1 | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`FLOW-002/A1`) |
+| A2 | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`FLOW-002/A2`) |
+| A3 | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`FLOW-002/A3`) |
+| A4 | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`FLOW-002/A4`) |
+| A5 | [access-control.spec.ts](../../tests/e2e/access-control.spec.ts) (`FLOW-002/A5`) |
 
 ## Open questions
 

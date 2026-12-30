@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { mustAction, nodeLocator, resetUser, signInAs, uniqueUid } from "./helpers";
+import { mustAction, nodeLocator, setupApprovedUser, signInAs, uniqueUid } from "./helpers";
 
 test(
   "RULE-002/E1 - balanced sibling weights sum to 100% with no warning",
   { tag: ["@RULE-002/E1"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r2e1");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
     await mustAction(request, uid, {
       type: "createRegion",
       name: "Brasil",
@@ -31,7 +31,7 @@ test(
   { tag: ["@RULE-002/E2"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r2e2");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
     await mustAction(request, uid, {
       type: "createRegion",
       name: "Brasil",
@@ -56,7 +56,7 @@ test(
   { tag: ["@RULE-002/E3"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r2e3");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
     const r = await mustAction(request, uid, {
       type: "createRegion",
       name: "Brasil",
@@ -110,7 +110,7 @@ test(
   { tag: ["@RULE-002/E4"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r2e4");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
     const r = await mustAction(request, uid, {
       type: "createRegion",
       name: "EUA",

@@ -1,4 +1,8 @@
-import { getAuthVerifier } from "@/adapters/container";
+import {
+  getAccessControlService,
+  getAuthVerifier,
+  resolveOwnerEmailForRequest,
+} from "@/adapters/container";
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
@@ -6,5 +10,7 @@ export async function GET(request: Request) {
   if (!user) {
     return NextResponse.json({ user: null }, { status: 401 });
   }
-  return NextResponse.json({ user });
+  const ownerEmail = resolveOwnerEmailForRequest(request);
+  const access = await getAccessControlService().bootstrapSession(user, ownerEmail);
+  return NextResponse.json({ user, access });
 }

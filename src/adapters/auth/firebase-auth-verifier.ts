@@ -1,13 +1,6 @@
+import { getAdminApp } from "@/adapters/firestore/admin-app";
 import type { AuthenticatedUser, AuthVerifier } from "@/application/ports";
-import { getApps, initializeApp, type App } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-
-function getAdminApp(): App {
-  const existing = getApps()[0];
-  if (existing) return existing;
-  const projectId = process.env.GOOGLE_CLOUD_PROJECT || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-  return initializeApp(projectId ? { projectId } : undefined);
-}
 
 export class FirebaseAuthVerifier implements AuthVerifier {
   async verifyRequest(request: Request): Promise<AuthenticatedUser | null> {
@@ -23,6 +16,7 @@ export class FirebaseAuthVerifier implements AuthVerifier {
         uid: decoded.uid,
         email: decoded.email ?? null,
         displayName: decoded.name ?? decoded.email ?? decoded.uid,
+        emailVerified: Boolean(decoded.email_verified),
       };
     } catch {
       return null;
