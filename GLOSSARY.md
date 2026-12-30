@@ -67,4 +67,4 @@ Canonical domain terms for **sigma-storm-wallet**. Terms are confirmed by
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | Current branch - PR/MR pending |
+| Last changed in | [PR #11](https://github.com/VictorGVC/sigma-storm-wallet/pull/11) |

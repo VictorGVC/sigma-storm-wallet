@@ -62,4 +62,4 @@ prevents cascading valuation outages.
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | Current branch - PR/MR pending |
+| Last changed in | [PR #11](https://github.com/VictorGVC/sigma-storm-wallet/pull/11) |

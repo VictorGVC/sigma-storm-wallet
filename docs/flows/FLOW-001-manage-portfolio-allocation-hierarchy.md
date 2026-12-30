@@ -123,4 +123,4 @@ Cite the main path as a whole as `FLOW-001/M`.
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | Current branch - PR/MR pending |
+| Last changed in | [PR #11](https://github.com/VictorGVC/sigma-storm-wallet/pull/11) |
