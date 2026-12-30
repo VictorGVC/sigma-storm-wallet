@@ -12,7 +12,10 @@ with multi-currency valuation consolidated into a Base Currency and local
 - Approved User (authenticated portfolio owner, including the App Owner)
 - Authentication boundary (Firebase Auth Google Sign-In, see
   [DEC-001](../decisions/DEC-001-tech-stack-and-hosting.md))
-- Market data boundary (`MarketDataProvider`, supplied manually in Issue #2)
+- Market data boundary (`MarketDataProvider`: on-demand free external APIs
+  `brapi.dev`, `Finnhub`, and `Frankfurter` plus user `Manual Overrides`, see
+  [DEC-002](../decisions/DEC-002-free-market-data-providers.md) and
+  [FLOW-003](FLOW-003-refresh-market-data-quotes-and-fx.md#main-flow))
 
 ## Preconditions
 
@@ -52,9 +55,12 @@ Cite the main path as a whole as `FLOW-001/M`.
 5. The user deletes empty nodes directly, or deletes a non-empty Region, Asset
    Class, or Strategy Bucket after explicit confirmation, cascade-deleting all
    descendants underneath.
-6. The user enters or updates manual unit quotes for ticker-quoted assets and
-   manual foreign `FX Rate` values (until Issue #3 adds automatic free API
-   updates) and reviews local `Atual %` vs. `Meta %` at every level plus the
+6. The user enters or clears `Manual Overrides` for ticker-quoted asset quotes
+   and foreign `FX Rates` or triggers an on-demand `Market Data Refresh` from
+   free external APIs
+   ([FLOW-003 - Refresh market data quotes and FX rates](FLOW-003-refresh-market-data-quotes-and-fx.md#main-flow),
+   [RULE-005 - Market data refresh, override precedence, and daily quota](../rules/RULE-005-market-data-refresh-precedence-and-quota.md))
+   and reviews local `Atual %` vs. `Meta %` at every level plus the
    consolidated portfolio total in Base Currency, with any missing quote or FX
    rate isolated as an explicit incomplete state rather than `NaN`
    ([RULE-003 - Multi-currency valuation and local allocation](../rules/RULE-003-multi-currency-valuation-and-local-allocation.md)).
@@ -73,18 +79,21 @@ Cite the main path as a whole as `FLOW-001/M`.
 ## Outcome
 
 - The Approved User's 4-level portfolio hierarchy, local `Meta %` targets,
-  asset positions, and manual quotes/FX rates are persisted under their own
-  account, displaying accurate local `Atual %` values, clear unbalanced-weight
-  warnings, and explicit incomplete states whenever a quote or FX rate is
-  missing.
+  asset positions, and persisted API quotes or manual overrides are stored
+  under their own account, displaying accurate local `Atual %` values, clear
+  unbalanced-weight warnings, and explicit incomplete states whenever a quote
+  or FX rate is missing.
 
 ## Boundaries
 
 - **Cash (`Caixa`) is out of scope for Issue #2:** Confirmed reason — `Caixa`
   is used as "how much I should invest now" and will be modeled in a separate
-  contribution feature.
-- **Automatic external market-data / FX API updates are out of scope for Issue
-  #2:** Tracked separately in Issue #3 behind `MarketDataProvider`.
+  contribution feature (Issue #4).
+- **External market-data / FX API refresh is governed separately:** Handled in
+  [FLOW-003](FLOW-003-refresh-market-data-quotes-and-fx.md#main-flow),
+  [RULE-005](../rules/RULE-005-market-data-refresh-precedence-and-quota.md),
+  and [DEC-002](../decisions/DEC-002-free-market-data-providers.md) behind
+  `MarketDataProvider`.
 - **Moving / re-parenting existing nodes across parents is out of scope for
   Issue #2:** Deferred to a later ticket; nodes are edited in place or
   deleted and recreated.
@@ -114,4 +123,4 @@ Cite the main path as a whole as `FLOW-001/M`.
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | [PR #9](https://github.com/VictorGVC/sigma-storm-wallet/pull/9) |
+| Last changed in | Current branch - PR/MR pending |
