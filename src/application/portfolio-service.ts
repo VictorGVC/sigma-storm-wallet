@@ -1,4 +1,11 @@
 import {
+  applyRefreshResults,
+  getRefreshQuotaView,
+  planMarketDataRefresh,
+  type MarketDataRefreshSummary,
+  type RefreshQuotaView,
+} from "@/domain/market-data";
+import {
   applyPortfolioAction,
   createEmptyPortfolio,
   type DomainError,
@@ -12,9 +19,29 @@ import type { MarketDataProvider, PortfolioRepository } from "./ports";
 export interface PortfolioView {
   portfolio: Portfolio;
   evaluation: PortfolioEvaluation;
+  refreshQuota: RefreshQuotaView;
+}
+
+export interface PortfolioRefreshView extends PortfolioView {
+  refreshSummary: MarketDataRefreshSummary;
 }
 
 export type ServiceResult<T> = { ok: true; value: T } | { ok: false; error: DomainError };
+
+export type RefreshServiceResult =
+  | { ok: true; value: PortfolioRefreshView }
+  | {
+      ok: false;
+      status: 429;
+      code: "REFRESH_LIMIT_REACHED";
+      error: string;
+      refreshQuota: RefreshQuotaView;
+    };
+
+export interface PortfolioRequestOptions {
+  isOwner?: boolean;
+  now?: Date;
+}
 
 export class PortfolioService {
   constructor(
@@ -22,15 +49,28 @@ export class PortfolioService {
     private readonly marketDataProvider: MarketDataProvider,
   ) {}
 
-  async getPortfolioView(uid: string): Promise<PortfolioView> {
-    const existing = await this.repository.getByUserId(uid);
-    const portfolio = existing ?? createEmptyPortfolio("BRL");
-    const marketData = await this.marketDataProvider.getMarketData(portfolio);
-    const evaluation = evaluatePortfolio(portfolio, marketData);
-    return { portfolio, evaluation };
+  private buildView(portfolio: Portfolio, options: PortfolioRequestOptions): PortfolioView {
+    const now = options.now ?? new Date();
+    const isOwner = Boolean(options.isOwner);
+    const evaluation = evaluatePortfolio(portfolio, portfolio.marketData, now);
+    const refreshQuota = getRefreshQuotaView(portfolio.marketData, isOwner, now);
+    return { portfolio, evaluation, refreshQuota };
   }
 
-  async applyAction(uid: string, action: PortfolioAction): Promise<ServiceResult<PortfolioView>> {
+  async getPortfolioView(
+    uid: string,
+    options: PortfolioRequestOptions = {},
+  ): Promise<PortfolioView> {
+    const existing = await this.repository.getByUserId(uid);
+    const portfolio = existing ?? createEmptyPortfolio("BRL");
+    return this.buildView(portfolio, options);
+  }
+
+  async applyAction(
+    uid: string,
+    action: PortfolioAction,
+    options: PortfolioRequestOptions = {},
+  ): Promise<ServiceResult<PortfolioView>> {
     const existing = await this.repository.getByUserId(uid);
     const current = existing ?? createEmptyPortfolio("BRL");
     const result = applyPortfolioAction(current, action, undefined, buildStarterTemplatePortfolio);
@@ -38,11 +78,78 @@ export class PortfolioService {
       return result;
     }
     await this.repository.saveForUserId(uid, result.value);
-    const marketData = await this.marketDataProvider.getMarketData(result.value);
-    const evaluation = evaluatePortfolio(result.value, marketData);
     return {
       ok: true,
-      value: { portfolio: result.value, evaluation },
+      value: this.buildView(result.value, options),
+    };
+  }
+
+  async refreshMarketData(
+    uid: string,
+    options: { isOwner: boolean; now: Date },
+  ): Promise<RefreshServiceResult> {
+    const existing = await this.repository.getByUserId(uid);
+    const portfolio = existing ?? createEmptyPortfolio("BRL");
+    const capabilities = this.marketDataProvider.getCapabilities(uid);
+    const plan = planMarketDataRefresh(portfolio, capabilities);
+    const quota = getRefreshQuotaView(portfolio.marketData, options.isOwner, options.now);
+
+    if (!plan.hasEligibleCalls) {
+      return {
+        ok: true,
+        value: {
+          portfolio,
+          evaluation: evaluatePortfolio(portfolio, portfolio.marketData, options.now),
+          refreshQuota: quota,
+          refreshSummary: {
+            updatedTickers: [],
+            updatedFxPairs: [],
+            failed: [],
+            skipped: plan.skipped,
+            consumedQuota: false,
+          },
+        },
+      };
+    }
+
+    if (!options.isOwner && (quota.remaining ?? 0) <= 0) {
+      return {
+        ok: false,
+        status: 429,
+        code: "REFRESH_LIMIT_REACHED",
+        error: "Daily refresh limit reached (2 refreshes per UTC day). Try again tomorrow UTC.",
+        refreshQuota: quota,
+      };
+    }
+
+    const batchResult = await this.marketDataProvider.fetchBatch({
+      uid,
+      tickers: plan.tickers,
+      fxPairs: plan.fxPairs,
+      now: options.now,
+    });
+
+    const consumedQuota = !options.isOwner;
+    const { portfolio: nextPortfolio, summary } = applyRefreshResults(
+      portfolio,
+      plan,
+      batchResult,
+      {
+        isOwner: options.isOwner,
+        now: options.now,
+        consumedQuota,
+      },
+    );
+
+    await this.repository.saveForUserId(uid, nextPortfolio);
+    return {
+      ok: true,
+      value: {
+        portfolio: nextPortfolio,
+        evaluation: evaluatePortfolio(nextPortfolio, nextPortfolio.marketData, options.now),
+        refreshQuota: getRefreshQuotaView(nextPortfolio.marketData, options.isOwner, options.now),
+        refreshSummary: summary,
+      },
     };
   }
 }

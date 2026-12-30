@@ -45,13 +45,13 @@ prevents cascading valuation outages.
 
 | Example | Check |
 |---|---|
-| E1 | No linked check |
-| E2 | No linked check |
-| E3 | No linked check |
-| E4 | No linked check |
-| E5 | No linked check |
-| E6 | No linked check |
-| E7 | No linked check |
+| E1 | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`RULE-005/E1`) |
+| E2 | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`RULE-005/E2`) |
+| E3 | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`RULE-005/E3`) |
+| E4 | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`RULE-005/E4`) |
+| E5 | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`RULE-005/E5`) |
+| E6 | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`RULE-005/E6`) |
+| E7 | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`RULE-005/E7`) |
 
 ## Open questions
 

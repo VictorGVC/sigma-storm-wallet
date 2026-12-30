@@ -34,3 +34,9 @@ export function parseOptionalNumber(raw: string): number | null {
   if (trimmed === "") return null;
   return Number(trimmed);
 }
+
+export function formatTimestampUtc(iso: string): string {
+  const parsed = Date.parse(iso);
+  if (!Number.isFinite(parsed)) return iso;
+  return `${new Date(parsed).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}

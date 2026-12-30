@@ -93,12 +93,12 @@ Cite the main path as a whole as `FLOW-003/M`.
 
 | Path | Check |
 |---|---|
-| M | No linked check |
-| A1 | No linked check |
-| A2 | No linked check |
-| A3 | No linked check |
-| A4 | No linked check |
-| A5 | No linked check |
+| M | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`FLOW-003/M`) |
+| A1 | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`FLOW-003/A1`) |
+| A2 | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`FLOW-003/A2`) |
+| A3 | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`FLOW-003/A3`) |
+| A4 | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`FLOW-003/A4`) |
+| A5 | [market-data-refresh.spec.ts](../../tests/e2e/market-data-refresh.spec.ts) (`FLOW-003/A5`) |
 
 ## Open questions
 

@@ -1,7 +1,9 @@
 import {
   getAccessRequestRepository,
   getPortfolioRepository,
+  getStubMarketDataProvider,
   isMemoryStorageEnabled,
+  isStubMarketDataEnabled,
 } from "@/adapters/container";
 import { normalizeEmail } from "@/domain/access-control";
 import { NextResponse } from "next/server";
@@ -20,6 +22,7 @@ export async function POST(request: Request) {
 
   const portfolioRepo = getPortfolioRepository();
   const accessRepo = getAccessRequestRepository();
+  const stubMarketData = isStubMarketDataEnabled() ? getStubMarketDataProvider() : null;
   const uid = typeof body.uid === "string" && body.uid.trim() ? body.uid.trim() : undefined;
   const email =
     typeof body.email === "string" && body.email.trim() ? normalizeEmail(body.email) : undefined;
@@ -27,11 +30,13 @@ export async function POST(request: Request) {
   if (!uid && !email) {
     await portfolioRepo.reset?.();
     await accessRepo.reset?.();
+    stubMarketData?.reset();
     return NextResponse.json({ status: "reset", uid: "all", email: "all" });
   }
 
   if (uid) {
     await portfolioRepo.reset?.(uid);
+    stubMarketData?.reset(uid);
   }
   if (email) {
     await accessRepo.reset?.(email);

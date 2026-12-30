@@ -132,13 +132,13 @@ maps to a change below:
 
 ## Tasks
 
-- [ ] Move Issue #3 to `implement` (when `/build #3` is requested), configure `MARKET_DATA_MODE=stub` in `playwright.config.ts`, document `BRAPI_TOKEN` and `FINNHUB_API_KEY` in `.env.example`, and add E2E helpers for market-data stubbing and `x-test-now` clock control (changes #2, #4 prep).
-- [ ] Write failing Playwright E2E tests first in `tests/e2e/market-data-refresh.spec.ts` covering all 13 confirmed cases (`FLOW-003/M`, `FLOW-003/A1`–`A5`, `RULE-005/E1`–`E7`) with exact `Given / When / Then` assertions (changes #1–#5).
-- [ ] Implement pure domain module `src/domain/market-data.ts` and backward-compatible extensions to `src/domain/portfolio.ts` and `src/domain/valuation.ts` (changes #1).
-- [ ] Implement `MarketDataProvider` port, `CompositeMarketDataProvider` (`brapi.dev` sequential, `Finnhub`, `Frankfurter`), `StubMarketDataProvider`, and DI container wiring; remove obsolete `ManualMarketDataProvider` if unused (changes #2).
-- [ ] Update `PortfolioService` with read-only persisted evaluation and `refreshMarketData` orchestration, add `POST /api/users/[uid]/portfolio/refresh-market-data`, update portfolio routes, and add test-only `POST /api/test/market-data` + `reset` cleanup (changes #3, #4).
-- [ ] Implement UI controls and badges in `PortfolioWorkspace.tsx` and `HierarchyTree.tsx` (changes #5).
-- [ ] Update `## Verification` links in `FLOW-003` and `RULE-005`; run `lint`, `format:check`, `typecheck`, `build`, `test:e2e`, and strict `check-spec-first.mjs`; open PR with test list and move Issue #3 to `validate` (changes #6).
+- [x] Move Issue #3 to `implement` (when `/build #3` is requested), configure `MARKET_DATA_MODE=stub` in `playwright.config.ts`, document `BRAPI_TOKEN` and `FINNHUB_API_KEY` in `.env.example`, and add E2E helpers for market-data stubbing and `x-test-now` clock control (changes #2, #4 prep).
+- [x] Write failing Playwright E2E tests first in `tests/e2e/market-data-refresh.spec.ts` covering all 13 confirmed cases (`FLOW-003/M`, `FLOW-003/A1`–`A5`, `RULE-005/E1`–`E7`) with exact `Given / When / Then` assertions (changes #1–#5).
+- [x] Implement pure domain module `src/domain/market-data.ts` and backward-compatible extensions to `src/domain/portfolio.ts` and `src/domain/valuation.ts` (changes #1).
+- [x] Implement `MarketDataProvider` port, `CompositeMarketDataProvider` (`brapi.dev` sequential, `Finnhub`, `Frankfurter`), `StubMarketDataProvider`, and DI container wiring; remove obsolete `ManualMarketDataProvider` if unused (changes #2).
+- [x] Update `PortfolioService` with read-only persisted evaluation and `refreshMarketData` orchestration, add `POST /api/users/[uid]/portfolio/refresh-market-data`, update portfolio routes, and add test-only `POST /api/test/market-data` + `reset` cleanup (changes #3, #4).
+- [x] Implement UI controls and badges in `PortfolioWorkspace.tsx` and `HierarchyTree.tsx` (changes #5).
+- [x] Update `## Verification` links in `FLOW-003` and `RULE-005`; run `lint`, `format:check`, `typecheck`, `build`, `test:e2e`, and strict `check-spec-first.mjs`; open PR with test list and move Issue #3 to `validate` (changes #6).
 
 **PRs:** **One PR for Issue #3** (confirmed by `@VictorGVC` alongside all 5 seams). Because `.github/workflows/spec-first.yml` runs `check-spec-first.mjs --mode=project --strict` on every PR, shipping all 13 new cases together with passing tagged Playwright E2E tests keeps CI green at 48/48.
 

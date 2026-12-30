@@ -2,6 +2,7 @@ import {
   getAccessControlService,
   getAuthVerifier,
   getPortfolioService,
+  resolveNowForRequest,
   resolveOwnerEmailForRequest,
 } from "@/adapters/container";
 import { NextResponse } from "next/server";
@@ -40,6 +41,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ uid:
     );
   }
 
-  const view = await getPortfolioService().getPortfolioView(targetUid);
+  const view = await getPortfolioService().getPortfolioView(targetUid, {
+    isOwner: access.isOwner,
+    now: resolveNowForRequest(request),
+  });
   return NextResponse.json(view);
 }

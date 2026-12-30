@@ -22,6 +22,7 @@ import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import {
   formatMoney,
   formatPercent,
+  formatTimestampUtc,
   formatWeightWarning,
   parseNumberStrict,
   parseOptionalNumber,
@@ -104,9 +105,9 @@ function AssetRow({
   const [editManualValue, setEditManualValue] = useState(
     asset.kind === "manual" ? String(asset.manualValue) : "0",
   );
-  const [quoteInput, setQuoteInput] = useState(
-    assetEval.unitQuote !== null ? String(assetEval.unitQuote) : "",
-  );
+  const [quoteDraft, setQuoteDraft] = useState<string | null>(null);
+  const quoteInput =
+    quoteDraft ?? (assetEval.unitQuote !== null ? String(assetEval.unitQuote) : "");
 
   const nodeName = asset.kind === "ticker" ? asset.ticker : asset.name;
 
@@ -141,11 +142,12 @@ function AssetRow({
   async function handleSaveQuote(event: React.FormEvent) {
     event.preventDefault();
     if (asset.kind !== "ticker") return;
-    await onAction({
+    const ok = await onAction({
       type: "setManualQuote",
       ticker: asset.ticker,
       quote: parseNumberStrict(quoteInput),
     });
+    if (ok) setQuoteDraft(null);
   }
 
   async function handleClearQuote() {
@@ -155,7 +157,7 @@ function AssetRow({
       ticker: asset.ticker,
       quote: null,
     });
-    if (ok) setQuoteInput("");
+    if (ok) setQuoteDraft(null);
   }
 
   return (
@@ -245,7 +247,7 @@ function AssetRow({
               type="number"
               step="any"
               value={quoteInput}
-              onChange={(e) => setQuoteInput(e.target.value)}
+              onChange={(e) => setQuoteDraft(e.target.value)}
               placeholder="Missing quote"
               className="ml-1.5 w-28 rounded border border-slate-300 px-2 py-1 text-xs text-slate-900"
             />
@@ -265,6 +267,31 @@ function AssetRow({
           >
             Clear quote
           </button>
+          {assetEval.quoteSource && (
+            <span
+              data-testid="quote-source-badge"
+              className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                assetEval.quoteSource === "manual"
+                  ? "bg-indigo-50 text-indigo-800"
+                  : "bg-emerald-50 text-emerald-800"
+              }`}
+            >
+              {assetEval.quoteSource === "manual" ? "Manual" : `API · ${assetEval.quoteProvider}`}
+            </span>
+          )}
+          {assetEval.quoteFetchedAt && (
+            <span data-testid="quote-fetched-at" className="text-[11px] text-slate-500">
+              {formatTimestampUtc(assetEval.quoteFetchedAt)}
+            </span>
+          )}
+          {assetEval.quoteStale && (
+            <span
+              data-testid="quote-stale-badge"
+              className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-900"
+            >
+              Stale (&gt;24h)
+            </span>
+          )}
         </form>
       )}
 
