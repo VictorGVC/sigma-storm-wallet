@@ -61,4 +61,4 @@ avoids irreversible data loss if access is paused and later restored.
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | Current branch - PR/MR pending |
+| Last changed in | [PR #9](https://github.com/VictorGVC/sigma-storm-wallet/pull/9) |
