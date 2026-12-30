@@ -1,11 +1,10 @@
 import type { PortfolioRepository } from "@/application/ports";
 import type { Portfolio } from "@/domain/portfolio";
-import { getFirestore } from "firebase-admin/firestore";
-import { getAdminApp } from "./admin-app";
+import { getAdminFirestore } from "./admin-app";
 
 export class FirestorePortfolioRepository implements PortfolioRepository {
   private docRef(uid: string) {
-    const db = getFirestore(getAdminApp());
+    const db = getAdminFirestore();
     return db.collection("users").doc(uid).collection("portfolios").doc("default");
   }
 

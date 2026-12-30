@@ -1,11 +1,10 @@
 import type { AccessRequestRepository } from "@/application/ports";
 import type { AccessRequestRecord } from "@/domain/access-control";
-import { getFirestore } from "firebase-admin/firestore";
-import { getAdminApp } from "./admin-app";
+import { getAdminFirestore } from "./admin-app";
 
 export class FirestoreAccessRequestRepository implements AccessRequestRepository {
   private collection() {
-    const db = getFirestore(getAdminApp());
+    const db = getAdminFirestore();
     return db.collection("accessRequests");
   }
 
