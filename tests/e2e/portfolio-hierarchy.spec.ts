@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { mustAction, nodeLocator, resetUser, signInAs, uniqueUid } from "./helpers";
+import { mustAction, nodeLocator, setupApprovedUser, signInAs, uniqueUid } from "./helpers";
 
 test(
   "FLOW-001/M - signed-in owner creates and views full 4-level portfolio hierarchy",
   { tag: ["@FLOW-001/M"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "main");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
     await signInAs(page, uid);
 
     await expect(page.getByTestId("empty-portfolio")).toBeVisible();
@@ -97,7 +97,7 @@ test(
   { tag: ["@FLOW-001/A2"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "template");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
     await signInAs(page, uid);
 
     await expect(page.getByTestId("empty-portfolio")).toBeVisible();
@@ -130,7 +130,7 @@ test(
   { tag: ["@FLOW-001/A3"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "cascade");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const r = await mustAction(request, uid, {
       type: "createRegion",

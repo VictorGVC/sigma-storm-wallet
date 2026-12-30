@@ -1,4 +1,9 @@
-import { getAuthVerifier, getPortfolioService } from "@/adapters/container";
+import {
+  getAccessControlService,
+  getAuthVerifier,
+  getPortfolioService,
+  resolveOwnerEmailForRequest,
+} from "@/adapters/container";
 import type { PortfolioAction } from "@/domain/portfolio";
 import { NextResponse } from "next/server";
 
@@ -8,6 +13,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ uid
     return NextResponse.json(
       { error: "Authentication required.", code: "UNAUTHENTICATED" },
       { status: 401 },
+    );
+  }
+
+  const ownerEmail = resolveOwnerEmailForRequest(request);
+  const access = await getAccessControlService().checkPortfolioAccess(user, ownerEmail);
+  if (!access.canAccessPortfolio) {
+    return NextResponse.json(
+      {
+        error:
+          access.status === "unverified_email"
+            ? "A verified Google email address is required."
+            : "Access denied: account is not approved.",
+        code: access.status === "unverified_email" ? "EMAIL_UNVERIFIED" : "ACCESS_DENIED",
+        accessStatus: access.status,
+      },
+      { status: 403 },
     );
   }
 

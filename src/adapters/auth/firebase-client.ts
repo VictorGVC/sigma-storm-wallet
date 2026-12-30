@@ -48,6 +48,7 @@ export async function signOutGoogleClient(): Promise<void> {
 export async function getCurrentIdToken(): Promise<string | null> {
   if (!getApps().length) return null;
   const auth = getAuth(getApps()[0]);
+  await auth.authStateReady();
   if (!auth.currentUser) return null;
   return auth.currentUser.getIdToken();
 }

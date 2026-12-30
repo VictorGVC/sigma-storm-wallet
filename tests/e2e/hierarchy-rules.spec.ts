@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { apiAction, mustAction, nodeLocator, resetUser, signInAs, uniqueUid } from "./helpers";
+import {
+  apiAction,
+  mustAction,
+  nodeLocator,
+  setupApprovedUser,
+  signInAs,
+  uniqueUid,
+} from "./helpers";
 
 async function seedRegionHierarchy(
   request: Parameters<typeof mustAction>[0],
@@ -22,7 +29,7 @@ test(
   { tag: ["@RULE-001/E1"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r1e1");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const regionId = await seedRegionHierarchy(request, uid, "Brasil", "BRL", 100);
     const ac = await mustAction(request, uid, {
@@ -77,7 +84,7 @@ test(
   { tag: ["@RULE-001/E2"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r1e2");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const brId = await seedRegionHierarchy(request, uid, "Brasil", "BRL", 50);
     await seedRegionHierarchy(request, uid, "EUA", "USD", 50);
@@ -115,7 +122,7 @@ test(
   { tag: ["@RULE-001/E3"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r1e3");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const brId = await seedRegionHierarchy(request, uid, "Brasil", "BRL", 100);
     const ac = await mustAction(request, uid, {
@@ -170,7 +177,7 @@ test(
   { tag: ["@FLOW-001/A4"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "f1a4");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const brId = await seedRegionHierarchy(request, uid, "Brasil", "BRL", 100);
     const ac = await mustAction(request, uid, {
@@ -216,7 +223,7 @@ test(
   { tag: ["@RULE-001/E4"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r1e4");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const brId = await seedRegionHierarchy(request, uid, "Brasil", "BRL", 60);
     await seedRegionHierarchy(request, uid, "Europa", "EUR", 40);
@@ -271,7 +278,7 @@ test(
   { tag: ["@RULE-001/E5"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r1e5");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const brId = await seedRegionHierarchy(request, uid, "Brasil", "BRL", 50);
     const acBr = await mustAction(request, uid, {
@@ -338,7 +345,7 @@ test(
   { tag: ["@RULE-001/E6"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r1e6");
-    await resetUser(request, uid);
+    await setupApprovedUser(request, uid);
 
     const brId = await seedRegionHierarchy(request, uid, "Brasil", "BRL", 60);
     await seedRegionHierarchy(request, uid, "EUA", "USD", 40);

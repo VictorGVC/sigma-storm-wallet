@@ -3,9 +3,21 @@
 Canonical domain terms for **sigma-storm-wallet**. Terms are confirmed by
 `@VictorGVC` during `investigate` and `capture`.
 
-- **Portfolio** (`Carteira`): A single signed-in user's complete collection of
+- **Portfolio** (`Carteira`): A single Approved User's complete collection of
   regions, asset classes, strategy buckets, assets, and manual quote/FX entries.
-  _Relates to_: Base Currency, Region.
+  _Relates to_: Approved User, Base Currency, Region.
+- **App Owner**: The administrator identified by the configured
+  `APP_OWNER_EMAIL` environment variable who is always authorized to access
+  their own Portfolio and manage user access approvals.
+  _Relates to_: Approved User, Access Request.
+- **Approved User**: A signed-in Google account whose verified email matches
+  either the App Owner or an `approved` Access Request, granting access to their
+  own Portfolio.
+  _Relates to_: App Owner, Portfolio, Access Request.
+- **Access Request**: A per-email access-control record tracking whether a
+  signed-in or pre-approved user's access status is `pending`, `approved`,
+  `rejected`, or `revoked`.
+  _Relates to_: App Owner, Approved User.
 - **Base Currency**: The single currency into which a Portfolio consolidates all
   Region totals for cross-region valuation (default `BRL`).
   _Relates to_: Portfolio, Region, FX Rate.
@@ -45,4 +57,4 @@ Canonical domain terms for **sigma-storm-wallet**. Terms are confirmed by
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | [PR #5](https://github.com/VictorGVC/sigma-storm-wallet/pull/5) |
+| Last changed in | [PR #9](https://github.com/VictorGVC/sigma-storm-wallet/pull/9) |
