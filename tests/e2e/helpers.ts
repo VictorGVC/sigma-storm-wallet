@@ -172,6 +172,42 @@ export async function apiRefreshMarketData(
   });
 }
 
+export async function apiPreviewB3Import(
+  request: APIRequestContext,
+  targetUid: string,
+  file: { name: string; mimeType: string; buffer: Buffer },
+  callerUid?: string,
+  extraHeaders: Record<string, string> = {},
+) {
+  const headers: Record<string, string> = { ...extraHeaders };
+  if (callerUid) {
+    headers["x-test-uid"] = callerUid;
+  }
+  return request.post(`/api/users/${encodeURIComponent(targetUid)}/portfolio/b3-import/preview`, {
+    headers,
+    multipart: {
+      file,
+    },
+  });
+}
+
+export async function apiApplyB3Import(
+  request: APIRequestContext,
+  targetUid: string,
+  payload: Record<string, unknown>,
+  callerUid?: string,
+  extraHeaders: Record<string, string> = {},
+) {
+  const headers: Record<string, string> = { ...extraHeaders };
+  if (callerUid) {
+    headers["x-test-uid"] = callerUid;
+  }
+  return request.post(`/api/users/${encodeURIComponent(targetUid)}/portfolio/b3-import/apply`, {
+    headers,
+    data: payload,
+  });
+}
+
 export interface StubQuoteResponse {
   value?: number;
   error?: string;

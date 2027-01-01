@@ -84,8 +84,12 @@ Cite the main path as a whole as `FLOW-003/M`.
   [DEC-002](../decisions/DEC-002-free-market-data-providers.md)).
 - **No fixed-income price APIs (for example Tesouro Direto) in Issue #3:**
   `Manual-value Assets` remain user-entered balances.
-- **No `Caixa` / cash contribution simulation or B3 custody/position sync:**
-  Tracked separately in Issue #4 and Issue #7.
+- **No `Caixa` / cash contribution simulation:** Tracked separately in Issue #4.
+- **B3 custody position import is governed separately:** Handled in
+  [FLOW-004](FLOW-004-import-b3-positions.md#main-flow),
+  [RULE-006](../rules/RULE-006-b3-position-import-matching-and-reconciliation.md),
+  and [DEC-003](../decisions/DEC-003-b3-position-xlsx-import.md) (quantities
+  only; ignores B3 closing prices and consumes zero refresh quota).
 - **No paid API tiers or Yahoo Finance scraping fallback in Issue #3:** Deferred
   until real-world testing of `brapi.dev`, `Finnhub`, and `Frankfurter`.
 
@@ -109,4 +113,4 @@ Cite the main path as a whole as `FLOW-003/M`.
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | [PR #11](https://github.com/VictorGVC/sigma-storm-wallet/pull/11) |
+| Last changed in | [PR #12](https://github.com/VictorGVC/sigma-storm-wallet/pull/12) |

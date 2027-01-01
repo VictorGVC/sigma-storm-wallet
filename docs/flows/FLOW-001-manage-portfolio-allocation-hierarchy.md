@@ -94,6 +94,11 @@ Cite the main path as a whole as `FLOW-001/M`.
   [RULE-005](../rules/RULE-005-market-data-refresh-precedence-and-quota.md),
   and [DEC-002](../decisions/DEC-002-free-market-data-providers.md) behind
   `MarketDataProvider`.
+- **B3 custody position import is governed separately:** Handled in
+  [FLOW-004](FLOW-004-import-b3-positions.md#main-flow),
+  [RULE-006](../rules/RULE-006-b3-position-import-matching-and-reconciliation.md),
+  and [DEC-003](../decisions/DEC-003-b3-position-xlsx-import.md) via
+  user-uploaded B3 Position `.xlsx` files.
 - **Moving / re-parenting existing nodes across parents is out of scope for
   Issue #2:** Deferred to a later ticket; nodes are edited in place or
   deleted and recreated.
@@ -123,4 +128,4 @@ Cite the main path as a whole as `FLOW-001/M`.
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | [PR #11](https://github.com/VictorGVC/sigma-storm-wallet/pull/11) |
+| Last changed in | [PR #12](https://github.com/VictorGVC/sigma-storm-wallet/pull/12) |
