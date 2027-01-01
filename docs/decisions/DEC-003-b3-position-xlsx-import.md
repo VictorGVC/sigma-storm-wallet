@@ -7,9 +7,10 @@ Implement Brazilian custody sync (**B3 Position Import**) via **user-uploaded B3
 **in-memory** on the server using an open-source MIT/Apache TypeScript `.xlsx`
 library (no raw file persistence, no broker/account/CPF storage, 5 MB max upload
 size), covering exchange-listed ticker-quoted sheets (`Ações`, `Fundo de
-Investimento`, `ETF`, `BDR`) for **quantities only** while leaving market prices
-to [DEC-002](DEC-002-free-market-data-providers.md) and `Manual-value Assets`
-(`Tesouro Direto`, `Renda Fixa`) manually managed.
+Investimento`, `ETF`, `BDR`) plus lent owned shares on `Empréstimos`
+(`Natureza = Doador`, summed with regular custody rows) for **quantities only**
+while leaving market prices to [DEC-002](DEC-002-free-market-data-providers.md)
+and `Manual-value Assets` (`Tesouro Direto`, `Renda Fixa`) manually managed.
 
 ## Context
 
@@ -70,4 +71,4 @@ to [DEC-002](DEC-002-free-market-data-providers.md) and `Manual-value Assets`
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | [PR #12](https://github.com/VictorGVC/sigma-storm-wallet/pull/12) |
+| Last changed in | [PR #13](https://github.com/VictorGVC/sigma-storm-wallet/pull/13) |

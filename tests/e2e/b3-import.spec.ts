@@ -13,7 +13,7 @@ import {
   TEST_OWNER_UID,
   uniqueUid,
 } from "./helpers";
-import { buildB3ListedRows, buildB3XlsxBuffer } from "./helpers/b3-xlsx";
+import { buildB3EmprestimosRows, buildB3ListedRows, buildB3XlsxBuffer } from "./helpers/b3-xlsx";
 
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -496,7 +496,7 @@ test(
 );
 
 test(
-  "RULE-006/E4 - parses only exchange-listed sheets and lists Tesouro Direto, Renda Fixa, and Empréstimo de Ativos as ignored",
+  "RULE-006/E4 - parses only exchange-listed sheets and lists Tesouro Direto, Renda Fixa, and Opções as ignored",
   { tag: ["@RULE-006/E4"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "b3-sheets");
@@ -541,10 +541,10 @@ test(
         ],
       },
       {
-        sheet: "Empréstimo de Ativos",
+        sheet: "Opções",
         rows: [
           ["Produto", "Quantidade"],
-          ["ITUB4", 2],
+          ["ITUBD350", 100],
         ],
       },
     ]);
@@ -562,7 +562,7 @@ test(
       "IVVB11",
     ]);
     expect(preview.parsedSheets).toEqual(["Ações", "ETF"]);
-    expect(preview.ignoredSheets).toEqual(["Tesouro Direto", "Renda Fixa", "Empréstimo de Ativos"]);
+    expect(preview.ignoredSheets).toEqual(["Tesouro Direto", "Renda Fixa", "Opções"]);
 
     await signInAs(page, uid);
     await page.getByTestId("open-b3-import-btn").click();
@@ -575,7 +575,7 @@ test(
     const ignored = page.getByTestId("b3-ignored-sheets");
     await expect(ignored).toContainText("Tesouro Direto");
     await expect(ignored).toContainText("Renda Fixa");
-    await expect(ignored).toContainText("Empréstimo de Ativos");
+    await expect(ignored).toContainText("Opções");
 
     const afterRes = await apiGetPortfolio(request, uid, uid);
     const afterBody = await afterRes.json();
@@ -901,5 +901,124 @@ test(
       uid,
     );
     expect(badBucketRes.status()).toBe(400);
+  },
+);
+
+test(
+  "RULE-006/E8 - parses Empréstimos (Doador) without Código de Negociação, sums with Acoes across contracts, handles lent-only tickers, and ignores Tomador rows",
+  { tag: ["@RULE-006/E8"] },
+  async ({ page, request }, testInfo) => {
+    const uid = uniqueUid(testInfo, "b3-emprestimos");
+    await setupApprovedUser(request, uid);
+
+    const br = await createSingleBucketPath(request, uid, {
+      regionName: "Brasil",
+      currency: "BRL",
+      regionMeta: 100,
+      assetClassName: "Ações",
+      bucketName: "Dividendos",
+    });
+    await mustAction(request, uid, {
+      type: "createAsset",
+      regionId: br.regionId,
+      assetClassId: br.assetClassId,
+      bucketId: br.bucketId,
+      kind: "ticker",
+      ticker: "ITUB4",
+      name: "Itaú",
+      quantity: 50,
+      metaPercent: 50,
+    });
+    await mustAction(request, uid, {
+      type: "createAsset",
+      regionId: br.regionId,
+      assetClassId: br.assetClassId,
+      bucketId: br.bucketId,
+      kind: "ticker",
+      ticker: "BBAS3",
+      name: "Banco do Brasil",
+      quantity: 10,
+      metaPercent: 50,
+    });
+
+    const buffer = await buildB3XlsxBuffer([
+      {
+        sheet: "Acoes",
+        rows: buildB3ListedRows([{ ticker: "ITUB4", quantidade: 40 }]),
+      },
+      {
+        sheet: "Empréstimos",
+        rows: buildB3EmprestimosRows(
+          [
+            { produto: "ITUB4 - ITAU UNIBANCO", natureza: "Doador", quantidade: 35 },
+            { produto: "ITUB4 - ITAU UNIBANCO", natureza: "Doador", quantidade: 25 },
+            { produto: "BBAS3 - BANCO DO BRASIL", natureza: "Doador", quantidade: 30 },
+            { produto: "TAEE11 - TAESA", natureza: "Doador", quantidade: 15 },
+            { produto: "PETR4 - PETROBRAS", natureza: "Tomador", quantidade: 50 },
+          ],
+          { includeSummaryRow: true },
+        ),
+      },
+    ]);
+
+    const previewRes = await apiPreviewB3Import(
+      request,
+      uid,
+      { name: "posicao-emprestimos.xlsx", mimeType: XLSX_MIME, buffer },
+      uid,
+    );
+    expect(previewRes.status()).toBe(200);
+    const { preview } = await previewRes.json();
+
+    expect(preview.parsedSheets).toEqual(["Acoes", "Empréstimos"]);
+    expect(preview.ignoredSheets).toEqual([]);
+    expect(preview.absentBrlAssets).toEqual([]);
+
+    const matchedItub = preview.matched.find((m: { ticker: string }) => m.ticker === "ITUB4");
+    const matchedBbas = preview.matched.find((m: { ticker: string }) => m.ticker === "BBAS3");
+    expect(matchedItub.importedQuantity).toBe(100);
+    expect(matchedBbas.importedQuantity).toBe(30);
+
+    expect(preview.newTickers).toEqual([
+      expect.objectContaining({
+        ticker: "TAEE11",
+        suggestedName: "TAESA",
+        importedQuantity: 15,
+      }),
+    ]);
+
+    // End-to-end UI apply
+    await signInAs(page, uid);
+    await page.getByTestId("open-b3-import-btn").click();
+    await page.getByTestId("b3-file-input").setInputFiles({
+      name: "posicao-emprestimos.xlsx",
+      mimeType: XLSX_MIME,
+      buffer,
+    });
+    await page.getByTestId("b3-preview-btn").click();
+
+    await expect(page.getByTestId("b3-matched-row-ITUB4")).toContainText("100");
+    await expect(page.getByTestId("b3-matched-row-BBAS3")).toContainText("30");
+    await expect(page.getByTestId("b3-new-row-TAEE11")).toBeVisible();
+    await expect(page.getByTestId("b3-new-row-PETR4")).toHaveCount(0);
+    await expect(page.getByTestId("b3-absent-section")).toHaveCount(0);
+
+    await page
+      .getByTestId("b3-new-bucket-TAEE11")
+      .selectOption(`${br.regionId}::${br.assetClassId}::${br.bucketId}`);
+    await page.getByTestId("b3-apply-btn").click();
+    await expect(page.getByTestId("b3-import-summary-banner")).toBeVisible();
+
+    const afterBody = await (await apiGetPortfolio(request, uid, uid)).json();
+    const assets = afterBody.portfolio.regions[0].assetClasses[0].strategyBuckets[0].assets;
+    expect(assets.find((a: { ticker?: string }) => a.ticker === "ITUB4").quantity).toBe(100);
+    expect(assets.find((a: { ticker?: string }) => a.ticker === "BBAS3").quantity).toBe(30);
+    expect(assets.find((a: { ticker?: string }) => a.ticker === "TAEE11")).toMatchObject({
+      ticker: "TAEE11",
+      name: "TAESA",
+      quantity: 15,
+      metaPercent: 0,
+    });
+    expect(assets.find((a: { ticker?: string }) => a.ticker === "PETR4")).toBeUndefined();
   },
 );

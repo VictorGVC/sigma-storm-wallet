@@ -153,16 +153,18 @@ database migration, or infrastructure apply.
 
 ## Contracts and state transitions
 
-- **Recognized B3 listed worksheets (accent/case-insensitive match):**
+- **Recognized B3 listed & lent-share worksheets (accent/case-insensitive match):**
   - `Ações` / `Acoes`
   - `Fundo de Investimento` / `Fundos de Investimento` / `FII` / `FIIs`
   - `ETF` / `ETFs`
   - `BDR` / `BDRs`
-  - All other worksheets (for example `Tesouro Direto`, `Renda Fixa`, `Empréstimo de Ativos`, `Opções`, `Garantias`) are ignored and reported by original sheet name in `ignoredSheets`.
+  - `Empréstimos` / `Empréstimo` / `Empréstimo de Ativos` / `Ações Alugadas` (`Natureza = Doador` only, summed with custody rows; `Tomador` ignored)
+  - All other worksheets (for example `Tesouro Direto`, `Renda Fixa`, `Opções`, `Garantias`) are ignored and reported by original sheet name in `ignoredSheets`.
 - **Recognized column headers (accent/case-insensitive match):**
-  - Ticker: `Código de Negociação` (required on recognized listed sheets)
-  - Quantity: `Quantidade` (total custody quantity; required on recognized listed sheets)
-  - Product display name (optional): `Produto` (default name for new tickers; falls back to normalized ticker if blank)
+  - Ticker: `Código de Negociação` (required on standard listed sheets; optional on `Empréstimos`, where the ticker prefix is extracted from `Produto` when absent)
+  - Quantity: `Quantidade` (total custody / lent quantity; required on recognized sheets)
+  - Role (lending sheets): `Natureza` (only `Doador` rows included when present; `Tomador` ignored)
+  - Product display name: `Produto` (default name for new tickers, and ticker source on `Empréstimos`)
   - Ignored columns: `Preço de Fechamento`, `Valor Atualizado`, `Instituição`, `Conta`, `CNPJ`, `ISIN`, `Escriturador`, `Quantidade Disponível`, `Quantidade Indisponível`, `Motivo` (never stored).
   - Footer/summary rows: rows where ticker cell is empty, `"-"` or matches `"total"` are skipped.
 - **Preview endpoint contract (`POST /api/users/[uid]/portfolio/b3-import/preview`):**

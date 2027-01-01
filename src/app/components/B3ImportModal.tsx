@@ -203,9 +203,10 @@ export function B3ImportModal({
             </h2>
             <p className="mt-1 text-xs text-slate-600">
               Upload your free B3 Área do Investidor Position report (<code>.xlsx</code>, max 5 MB).
-              Only exchange-listed sheets (Ações, Fundo de Investimento, ETF, BDR) are parsed in
-              memory for quantities only — closing prices, Fixed Income, and raw broker/CPF data are
-              never stored, and zero Market Data Refresh quota is used.
+              Exchange-listed sheets (Ações, Fundo de Investimento, ETF, BDR) and lent shares
+              (Empréstimos — Doador, summed with custody) are parsed in memory for quantities only —
+              closing prices, Fixed Income, and raw broker/CPF data are never stored, and zero
+              Market Data Refresh quota is used.
             </p>
           </div>
           <button

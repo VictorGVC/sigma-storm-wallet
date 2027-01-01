@@ -82,6 +82,65 @@ export function buildB3ListedRows(
   return data;
 }
 
+export const B3_EMPRESTIMOS_HEADERS = [
+  "Produto",
+  "Instituição",
+  "Natureza",
+  "Número de Contrato",
+  "Modalidade",
+  "OPA",
+  "Liquidação antecipada",
+  "Taxa",
+  "Comissão",
+  "Data de registro",
+  "Data de vencimento",
+  "Quantidade",
+  "Preço de Fechamento",
+  "Valor Atualizado",
+];
+
+export interface B3EmprestimosFixtureRow {
+  produto: string | null;
+  instituicao?: string | null;
+  natureza?: string | null;
+  contrato?: string | null;
+  modalidade?: string | null;
+  quantidade: number | string | null;
+  precoFechamento?: number | string | null;
+  valorAtualizado?: number | string | null;
+}
+
+export function buildB3EmprestimosRows(
+  rows: B3EmprestimosFixtureRow[],
+  options?: { includeSummaryRow?: boolean },
+): Cell[][] {
+  const data: Cell[][] = [B3_EMPRESTIMOS_HEADERS];
+  for (const row of rows) {
+    data.push([
+      row.produto,
+      row.instituicao ?? "Corretora Exemplo",
+      row.natureza ?? "Doador",
+      row.contrato ?? "202600000001",
+      row.modalidade ?? "Registro",
+      "Não",
+      "Sim",
+      0.5,
+      "-",
+      "01/12/2026",
+      "01/02/2027",
+      row.quantidade,
+      row.precoFechamento ?? 0,
+      row.valorAtualizado ?? 0,
+    ]);
+  }
+  if (options?.includeSummaryRow) {
+    const footer: Cell[] = Array(B3_EMPRESTIMOS_HEADERS.length).fill(null);
+    footer[B3_EMPRESTIMOS_HEADERS.length - 1] = 9999.99;
+    data.push(footer);
+  }
+  return data;
+}
+
 export async function buildB3XlsxBuffer(sheets: B3FixtureSheet[]): Promise<Buffer> {
   return writeXlsxFile(
     sheets.map((s) => ({
