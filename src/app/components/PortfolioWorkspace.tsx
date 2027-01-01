@@ -3,12 +3,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { getCurrentIdToken, signOutGoogleClient } from "@/adapters/auth/firebase-client";
 import type { SessionAccess } from "@/application/access-control-service";
-import type { PortfolioRefreshView, PortfolioView } from "@/application/portfolio-service";
+import type {
+  PortfolioB3ImportApplyView,
+  PortfolioRefreshView,
+  PortfolioView,
+} from "@/application/portfolio-service";
 import type { AccessRequestRecord } from "@/domain/access-control";
+import type { B3ImportSummary } from "@/domain/b3-import";
 import type { MarketDataRefreshSummary, RefreshQuotaView } from "@/domain/market-data";
 import type { PortfolioAction } from "@/domain/portfolio";
 import { AccessManagementPanel } from "./AccessManagementPanel";
 import { AccessStatusView } from "./AccessStatusView";
+import { B3ImportModal } from "./B3ImportModal";
 import {
   formatMoney,
   formatPercent,
@@ -39,6 +45,8 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refreshSummary, setRefreshSummary] = useState<MarketDataRefreshSummary | null>(null);
+  const [showB3ImportModal, setShowB3ImportModal] = useState(false);
+  const [b3ImportSummary, setB3ImportSummary] = useState<B3ImportSummary | null>(null);
   const [showAccessPanel, setShowAccessPanel] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
 
@@ -258,9 +266,26 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
     }
   }, [buildAuthHeaders, refreshSession, user]);
 
+  const handleB3ImportApplied = useCallback((result: PortfolioB3ImportApplyView) => {
+    setError(null);
+    setView({
+      portfolio: result.portfolio,
+      evaluation: result.evaluation,
+      refreshQuota: result.refreshQuota,
+    });
+    const nextFx: Record<string, string> = {};
+    for (const pair of result.evaluation.requiredFxPairs) {
+      nextFx[pair.pair] = pair.rate !== null ? String(pair.rate) : "";
+    }
+    setFxDrafts(nextFx);
+    setB3ImportSummary(result.importSummary);
+  }, []);
+
   async function handleSignedIn(_uid: string, token: string | null) {
     setError(null);
     setRefreshSummary(null);
+    setShowB3ImportModal(false);
+    setB3ImportSummary(null);
     setIdToken(token);
     await refreshSession(token);
   }
@@ -302,6 +327,8 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
   async function handleSignOut() {
     setError(null);
     setRefreshSummary(null);
+    setShowB3ImportModal(false);
+    setB3ImportSummary(null);
     if (testAuthEnabled) {
       await fetch("/api/test/auth", {
         method: "POST",
@@ -473,16 +500,49 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
                   : `${view.refreshQuota.remaining} / ${view.refreshQuota.limit} refreshes left today`}
               </span>
             </div>
-            <button
-              type="button"
-              data-testid="refresh-market-data-btn"
-              disabled={busy}
-              onClick={() => void handleRefreshQuotes()}
-              className="rounded-md bg-emerald-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
-            >
-              Refresh quotes
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-testid="open-b3-import-btn"
+                disabled={busy}
+                onClick={() => setShowB3ImportModal(true)}
+                className="rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+              >
+                Import B3 positions
+              </button>
+              <button
+                type="button"
+                data-testid="refresh-market-data-btn"
+                disabled={busy}
+                onClick={() => void handleRefreshQuotes()}
+                className="rounded-md bg-emerald-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
+              >
+                Refresh quotes
+              </button>
+            </div>
           </section>
+
+          {b3ImportSummary && (
+            <div
+              role="status"
+              data-testid="b3-import-summary-banner"
+              className="mt-4 flex items-start justify-between gap-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-950"
+            >
+              <p className="font-medium">
+                B3 import applied: {b3ImportSummary.updatedCount} updated,{" "}
+                {b3ImportSummary.addedCount} added, {b3ImportSummary.skippedNewCount} skipped,{" "}
+                {b3ImportSummary.keptAbsentCount} kept absent, {b3ImportSummary.zeroedAbsentCount}{" "}
+                set to 0, {b3ImportSummary.deletedAbsentCount} deleted.
+              </p>
+              <button
+                type="button"
+                onClick={() => setB3ImportSummary(null)}
+                className="rounded px-2 py-0.5 font-medium hover:bg-black/5"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
 
           {refreshSummary && (
             <div
@@ -768,6 +828,15 @@ export function PortfolioWorkspace({ testAuthEnabled }: PortfolioWorkspaceProps)
               />
             )}
           </div>
+          {showB3ImportModal && (
+            <B3ImportModal
+              uid={user.uid}
+              buildAuthHeaders={buildAuthHeaders}
+              onClose={() => setShowB3ImportModal(false)}
+              onSessionForbidden={refreshSession}
+              onApplied={handleB3ImportApplied}
+            />
+          )}
         </>
       )}
     </main>

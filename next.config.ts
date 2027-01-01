@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["firebase-admin"],
+  serverExternalPackages: ["firebase-admin", "read-excel-file"],
   allowedDevOrigins: ["127.0.0.1", "localhost"],
 };
 

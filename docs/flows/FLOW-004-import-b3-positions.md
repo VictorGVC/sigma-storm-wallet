@@ -119,14 +119,14 @@ Cite the main path as a whole as `FLOW-004/M`.
 
 | Path | Check |
 |---|---|
-| M | No linked check |
-| A1 | No linked check |
-| A2 | No linked check |
-| A3 | No linked check |
-| A4 | No linked check |
-| A5 | No linked check |
-| A6 | No linked check |
-| A7 | No linked check |
+| M | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`FLOW-004/M`) |
+| A1 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`FLOW-004/A1`) |
+| A2 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`FLOW-004/A2`) |
+| A3 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`FLOW-004/A3`) |
+| A4 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`FLOW-004/A4`) |
+| A5 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`FLOW-004/A5`) |
+| A6 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`FLOW-004/A6`) |
+| A7 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`FLOW-004/A7`) |
 
 ## Open questions
 

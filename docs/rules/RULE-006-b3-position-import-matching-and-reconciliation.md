@@ -43,13 +43,13 @@ protects sensitive CPF/broker data.
 
 | Example | Check |
 |---|---|
-| E1 | No linked check |
-| E2 | No linked check |
-| E3 | No linked check |
-| E4 | No linked check |
-| E5 | No linked check |
-| E6 | No linked check |
-| E7 | No linked check |
+| E1 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`RULE-006/E1`) |
+| E2 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`RULE-006/E2`) |
+| E3 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`RULE-006/E3`) |
+| E4 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`RULE-006/E4`) |
+| E5 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`RULE-006/E5`) |
+| E6 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`RULE-006/E6`) |
+| E7 | [b3-import.spec.ts](../../tests/e2e/b3-import.spec.ts) (`RULE-006/E7`) |
 
 ## Open questions
 

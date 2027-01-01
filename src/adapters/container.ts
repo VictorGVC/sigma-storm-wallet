@@ -2,6 +2,7 @@ import { AccessControlService } from "@/application/access-control-service";
 import type {
   AccessRequestRepository,
   AuthVerifier,
+  B3WorkbookReader,
   MarketDataProvider,
   PortfolioRepository,
 } from "@/application/ports";
@@ -9,6 +10,7 @@ import { PortfolioService } from "@/application/portfolio-service";
 import { resolveConfiguredOwnerEmail } from "@/domain/access-control";
 import { FirebaseAuthVerifier } from "./auth/firebase-auth-verifier";
 import { TEST_OWNER_EMAIL_HEADER, TestAuthVerifier } from "./auth/test-auth-verifier";
+import { ReadExcelFileWorkbookReader } from "./b3/read-excel-file-workbook-reader";
 import { FirestoreAccessRequestRepository } from "./firestore/firestore-access-request-repository";
 import { FirestorePortfolioRepository } from "./firestore/firestore-portfolio-repository";
 import { CompositeMarketDataProvider } from "./market-data/composite-market-data-provider";
@@ -80,6 +82,14 @@ export function getMarketDataProvider(): MarketDataProvider {
     : new CompositeMarketDataProvider();
 }
 
+export function getB3WorkbookReader(): B3WorkbookReader {
+  return new ReadExcelFileWorkbookReader();
+}
+
 export function getPortfolioService(): PortfolioService {
-  return new PortfolioService(getPortfolioRepository(), getMarketDataProvider());
+  return new PortfolioService(
+    getPortfolioRepository(),
+    getMarketDataProvider(),
+    getB3WorkbookReader(),
+  );
 }

@@ -130,13 +130,13 @@ maps to a change below:
 
 ## Tasks
 
-- [ ] Move Issue #7 to `implement` (when `/build #7` is requested), install `read-excel-file` (dependency) and `write-excel-file` (devDependency), and create `tests/e2e/helpers/b3-xlsx.ts` for building realistic multi-sheet B3 `.xlsx` test fixtures (changes #2 prep).
-- [ ] Write failing Playwright E2E tests first in `tests/e2e/b3-import.spec.ts` covering all 15 confirmed cases (`FLOW-004/M`, `FLOW-004/A1`–`A7`, `RULE-006/E1`–`E7`) with exact `Given / When / Then` assertions, zero-external-API verification, and no-PII-persistence assertions (changes #1–#5).
-- [ ] Implement pure domain module `src/domain/b3-import.ts` covering sheet/header normalization, multi-broker aggregation, footer/non-listed filtering, preview classification, and atomic `applyB3ImportPlan` (changes #1).
-- [ ] Implement `B3WorkbookReader` port in `src/application/ports.ts`, `ReadExcelFileWorkbookReader` in `src/adapters/b3/read-excel-file-workbook-reader.ts`, and wire it in `src/adapters/container.ts` (changes #2).
-- [ ] Add `previewB3Import` and `applyB3Import` to `src/application/portfolio-service.ts`, and implement `POST /api/users/[uid]/portfolio/b3-import/preview` and `POST /api/users/[uid]/portfolio/b3-import/apply` enforcing `RULE-004` (`401`/`403`) and strict `HTTP 400` validation (changes #3, #4).
-- [ ] Implement `src/app/components/B3ImportModal.tsx` and wire **"Import B3 positions"** + summary banner in `src/app/components/PortfolioWorkspace.tsx` (changes #5).
-- [ ] Update `## Verification` links in `FLOW-004` and `RULE-006`; run `lint`, `format:check`, `typecheck`, `build`, `test:e2e`, and strict `check-spec-first.mjs`; open PR with test list and move Issue #7 to `validate` (changes #6).
+- [x] Move Issue #7 to `implement` (when `/build #7` is requested), install `read-excel-file` (dependency) and `write-excel-file` (devDependency), and create `tests/e2e/helpers/b3-xlsx.ts` for building realistic multi-sheet B3 `.xlsx` test fixtures (changes #2 prep).
+- [x] Write failing Playwright E2E tests first in `tests/e2e/b3-import.spec.ts` covering all 15 confirmed cases (`FLOW-004/M`, `FLOW-004/A1`–`A7`, `RULE-006/E1`–`E7`) with exact `Given / When / Then` assertions, zero-external-API verification, and no-PII-persistence assertions (changes #1–#5).
+- [x] Implement pure domain module `src/domain/b3-import.ts` covering sheet/header normalization, multi-broker aggregation, footer/non-listed filtering, preview classification, and atomic `applyB3ImportPlan` (changes #1).
+- [x] Implement `B3WorkbookReader` port in `src/application/ports.ts`, `ReadExcelFileWorkbookReader` in `src/adapters/b3/read-excel-file-workbook-reader.ts`, and wire it in `src/adapters/container.ts` (changes #2).
+- [x] Add `previewB3Import` and `applyB3Import` to `src/application/portfolio-service.ts`, and implement `POST /api/users/[uid]/portfolio/b3-import/preview` and `POST /api/users/[uid]/portfolio/b3-import/apply` enforcing `RULE-004` (`401`/`403`) and strict `HTTP 400` validation (changes #3, #4).
+- [x] Implement `src/app/components/B3ImportModal.tsx` and wire **"Import B3 positions"** + summary banner in `src/app/components/PortfolioWorkspace.tsx` (changes #5).
+- [x] Update `## Verification` links in `FLOW-004` and `RULE-006`; run `lint`, `format:check`, `typecheck`, `build`, `test:e2e`, and strict `check-spec-first.mjs`; open PR with test list and move Issue #7 to `validate` (changes #6).
 
 **PRs:** **One PR for Issue #7** (confirmed by `@VictorGVC` alongside all 5 seams). Because `.github/workflows/spec-first.yml` runs `check-spec-first.mjs --mode=project --strict` on every PR, shipping the approved knowledge docs, spec, implementation, and all 15 tagged Playwright E2E tests together keeps CI green at `63/63`.
 

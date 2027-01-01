@@ -1,11 +1,12 @@
 import type { AccessRequestRecord } from "@/domain/access-control";
+import type { B3RawSheet } from "@/domain/b3-import";
 import type {
   FxRefreshCandidate,
   MarketDataBatchResult,
   MarketDataProviderCapabilities,
   TickerRefreshCandidate,
 } from "@/domain/market-data";
-import type { Portfolio } from "@/domain/portfolio";
+import type { DomainResult, Portfolio } from "@/domain/portfolio";
 
 export interface AuthenticatedUser {
   uid: string;
@@ -41,4 +42,8 @@ export interface MarketDataFetchRequest {
 export interface MarketDataProvider {
   getCapabilities(uid: string): MarketDataProviderCapabilities;
   fetchBatch(request: MarketDataFetchRequest): Promise<MarketDataBatchResult>;
+}
+
+export interface B3WorkbookReader {
+  readWorkbook(buffer: Buffer): Promise<DomainResult<B3RawSheet[]>>;
 }
