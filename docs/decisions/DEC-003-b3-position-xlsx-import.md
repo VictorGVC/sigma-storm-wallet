@@ -71,4 +71,4 @@ and `Manual-value Assets` (`Tesouro Direto`, `Renda Fixa`) manually managed.
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | Current branch - PR/MR pending |
+| Last changed in | [PR #13](https://github.com/VictorGVC/sigma-storm-wallet/pull/13) |
