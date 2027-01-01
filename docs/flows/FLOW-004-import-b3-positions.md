@@ -36,11 +36,14 @@ Cite the main path as a whole as `FLOW-004/M`.
 2. The server verifies authentication and user-scoped portfolio access
    ([RULE-004 - Approved-user access control and owner approval](../rules/RULE-004-approved-user-access-control.md)),
    parses only recognized exchange-listed sheets (`Ações`,
-   `Fundo de Investimento`, `ETF`, `BDR`) in memory using total `Quantidade`
-   (summing duplicate ticker rows across brokers, normalizing tickers
-   case-insensitively and stripping any `.SA` suffix, ignoring `Total`/blank
-   footer rows, non-listed sheets, and closing prices), and discards the raw
-   file and broker/account/CPF metadata without persisting them
+   `Fundo de Investimento`, `ETF`, `BDR`) and lent-share sheets (`Empréstimos`,
+   `Natureza = Doador` only, extracting the ticker from `Produto` when
+   `Código de Negociação` is absent) in memory using total `Quantidade`
+   (summing duplicate ticker rows across brokers, loan contracts, and sheets,
+   normalizing tickers case-insensitively and stripping any `.SA` suffix,
+   ignoring `Tomador` borrowed rows, `Total`/blank footer rows, non-listed
+   sheets, and closing prices), and discards the raw file and
+   broker/account/CPF metadata without persisting them
    ([RULE-006 - B3 Position .xlsx import matching, reconciliation, and privacy](../rules/RULE-006-b3-position-import-matching-and-reconciliation.md),
    [DEC-003](../decisions/DEC-003-b3-position-xlsx-import.md)).
 3. The server compares the parsed B3 tickers against the user's `Portfolio` and
@@ -102,10 +105,13 @@ Cite the main path as a whole as `FLOW-004/M`.
 
 ## Boundaries
 
-- **Exchange-listed B3 sheets only in v1:** `Ações`, `Fundo de Investimento`
-  (FIIs/FIAGROs/FI-Infra), `ETF`, and `BDR`. `Tesouro Direto` and `Renda Fixa`
-  (CDB, LCI, LCA, CRI, CRA, Debêntures) stay manually managed as
-  `Manual-value Assets`, and derivative/lending/guarantee sheets are ignored.
+- **Exchange-listed and lent-share B3 sheets only in v1:** `Ações`,
+  `Fundo de Investimento` (FIIs/FIAGROs/FI-Infra), `ETF`, `BDR`, and
+  `Empréstimos` (`Natureza = Doador` lent owned shares, summed with custody
+  rows; `Tomador` borrowed/short rows ignored). `Tesouro Direto` and
+  `Renda Fixa` (CDB, LCI, LCA, CRI, CRA, Debêntures) stay manually managed as
+  `Manual-value Assets`, and derivative/guarantee sheets (`Opções`,
+  `Garantias`) are ignored.
 - **Quantities only (no market prices):** B3 `Preço de Fechamento` is ignored;
   quotes remain governed by [FLOW-003](FLOW-003-refresh-market-data-quotes-and-fx.md#main-flow)
   and [RULE-005](../rules/RULE-005-market-data-refresh-precedence-and-quota.md).
@@ -137,4 +143,4 @@ Cite the main path as a whole as `FLOW-004/M`.
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | [PR #12](https://github.com/VictorGVC/sigma-storm-wallet/pull/12) |
+| Last changed in | Current branch - PR/MR pending |

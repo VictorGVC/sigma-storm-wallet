@@ -141,6 +141,14 @@ const RECOGNIZED_LISTED_SHEETS = new Set([
   "bdrs",
 ]);
 
+const RECOGNIZED_LENDING_SHEETS = new Set([
+  "emprestimos",
+  "emprestimo",
+  "emprestimo de ativos",
+  "emprestimos de ativos",
+  "acoes alugadas",
+]);
+
 function fail(code: string, message: string, field?: string): DomainResult<never> {
   return { ok: false, error: { code, message, field } };
 }
@@ -193,6 +201,22 @@ export function parseB3Quantity(cell: unknown): number | null {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
+function extractTickerFromProduct(rawProduct: unknown): string {
+  if (typeof rawProduct !== "string") return "";
+  const trimmed = rawProduct.trim();
+  if (!trimmed || trimmed === "-") return "";
+  if (normalizeHeaderOrSheet(trimmed).startsWith("total")) return "";
+
+  const prefixMatch = trimmed.match(/^([A-Za-z0-9.]+)\s*-\s*/);
+  if (prefixMatch) {
+    return normalizeB3Ticker(prefixMatch[1]);
+  }
+  if (/^[A-Za-z]{4}\d{1,2}(\.SA)?$/i.test(trimmed)) {
+    return normalizeB3Ticker(trimmed);
+  }
+  return "";
+}
+
 function extractSuggestedName(rawProduct: unknown, ticker: string): string {
   if (typeof rawProduct !== "string") return ticker;
   const trimmed = rawProduct.trim();
@@ -207,11 +231,15 @@ function extractSuggestedName(rawProduct: unknown, ticker: string): string {
   return trimmed;
 }
 
-function findHeaderRow(rows: unknown[][]): {
+function findHeaderRow(
+  rows: unknown[][],
+  isLendingSheet: boolean,
+): {
   headerIndex: number;
   tickerCol: number;
   qtyCol: number;
   productCol: number;
+  naturezaCol: number;
 } | null {
   const limit = Math.min(rows.length, 10);
   for (let i = 0; i < limit; i++) {
@@ -221,6 +249,7 @@ function findHeaderRow(rows: unknown[][]): {
     let tickerCol = -1;
     let qtyCol = -1;
     let productCol = -1;
+    let naturezaCol = -1;
 
     for (let c = 0; c < row.length; c++) {
       const cell = row[c];
@@ -232,11 +261,17 @@ function findHeaderRow(rows: unknown[][]): {
         qtyCol = c;
       } else if (key === "produto") {
         productCol = c;
+      } else if (key === "natureza") {
+        naturezaCol = c;
       }
     }
 
-    if (tickerCol !== -1 && qtyCol !== -1) {
-      return { headerIndex: i, tickerCol, qtyCol, productCol };
+    if (isLendingSheet) {
+      if (qtyCol !== -1 && (tickerCol !== -1 || productCol !== -1)) {
+        return { headerIndex: i, tickerCol, qtyCol, productCol, naturezaCol };
+      }
+    } else if (tickerCol !== -1 && qtyCol !== -1) {
+      return { headerIndex: i, tickerCol, qtyCol, productCol, naturezaCol };
     }
   }
   return null;
@@ -253,12 +288,14 @@ export function parseB3Workbook(sheets: B3RawSheet[]): DomainResult<{
 
   for (const sheet of sheets) {
     const normalizedSheet = normalizeHeaderOrSheet(sheet.sheetName);
-    if (!RECOGNIZED_LISTED_SHEETS.has(normalizedSheet)) {
+    const isListedSheet = RECOGNIZED_LISTED_SHEETS.has(normalizedSheet);
+    const isLendingSheet = RECOGNIZED_LENDING_SHEETS.has(normalizedSheet);
+    if (!isListedSheet && !isLendingSheet) {
       ignoredSheets.push(sheet.sheetName);
       continue;
     }
 
-    const header = findHeaderRow(sheet.rows);
+    const header = findHeaderRow(sheet.rows, isLendingSheet);
     if (!header) {
       ignoredSheets.push(sheet.sheetName);
       continue;
@@ -272,26 +309,31 @@ export function parseB3Workbook(sheets: B3RawSheet[]): DomainResult<{
         continue;
       }
 
-      const rawTickerCell = row[header.tickerCol];
+      if (isLendingSheet && header.naturezaCol !== -1) {
+        const rawNatureza = row[header.naturezaCol];
+        if (typeof rawNatureza === "string" && rawNatureza.trim() !== "") {
+          if (normalizeHeaderOrSheet(rawNatureza) !== "doador") {
+            continue;
+          }
+        }
+      }
+
       const rawProductCell = header.productCol !== -1 ? row[header.productCol] : undefined;
+      let ticker = "";
 
-      const rawTickerStr = typeof rawTickerCell === "string" ? rawTickerCell.trim() : "";
-      const normTickerRaw = rawTickerStr ? normalizeHeaderOrSheet(rawTickerStr) : "";
-      const normProductRaw =
-        typeof rawProductCell === "string" ? normalizeHeaderOrSheet(rawProductCell) : "";
+      if (header.tickerCol !== -1) {
+        const rawTickerCell = row[header.tickerCol];
+        const rawTickerStr = typeof rawTickerCell === "string" ? rawTickerCell.trim() : "";
+        const normTickerRaw = rawTickerStr ? normalizeHeaderOrSheet(rawTickerStr) : "";
 
-      if (rawTickerStr === "" || rawTickerStr === "-") {
-        if (normProductRaw === "" || normProductRaw.startsWith("total")) {
+        if (rawTickerStr === "" || rawTickerStr === "-" || normTickerRaw.startsWith("total")) {
           continue;
         }
-        continue;
+        ticker = normalizeB3Ticker(rawTickerStr);
+      } else {
+        ticker = extractTickerFromProduct(rawProductCell);
       }
 
-      if (normTickerRaw.startsWith("total")) {
-        continue;
-      }
-
-      const ticker = normalizeB3Ticker(rawTickerStr);
       if (!ticker) {
         continue;
       }
@@ -329,7 +371,7 @@ export function parseB3Workbook(sheets: B3RawSheet[]): DomainResult<{
   if (parsedSheets.length === 0) {
     return fail(
       "NO_SUPPORTED_SHEETS",
-      'No recognized listed B3 sheets found. Expected sheets such as "Ações", "Fundo de Investimento", "ETF", or "BDR" with "Código de Negociação" and "Quantidade" columns.',
+      'No recognized listed B3 sheets found. Expected sheets such as "Ações", "Fundo de Investimento", "ETF", "BDR", or "Empréstimos" with "Código de Negociação" (or "Produto" for Empréstimos) and "Quantidade" columns.',
       "file",
     );
   }
