@@ -70,4 +70,4 @@ to [DEC-002](DEC-002-free-market-data-providers.md) and `Manual-value Assets`
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | Current branch - PR/MR pending |
+| Last changed in | [PR #12](https://github.com/VictorGVC/sigma-storm-wallet/pull/12) |

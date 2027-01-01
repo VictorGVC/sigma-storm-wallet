@@ -60,4 +60,4 @@ protects sensitive CPF/broker data.
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | Current branch - PR/MR pending |
+| Last changed in | [PR #12](https://github.com/VictorGVC/sigma-storm-wallet/pull/12) |
