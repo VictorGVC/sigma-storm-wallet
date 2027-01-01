@@ -61,10 +61,16 @@ Canonical domain terms for **sigma-storm-wallet**. Terms are confirmed by
   user-triggered operation that fetches fresh `Quotes` and `FX Rates` from
   configured free external providers and persists them to the user's Portfolio.
   _Relates to_: Portfolio, Quote, FX Rate, Manual Override.
+- **B3 Position Import** (`Importação de Posição B3`): A user-initiated
+  two-step preview-and-apply workflow that parses an uploaded B3 Área do
+  Investidor Position Excel report (`.xlsx`) in memory to update or add
+  exchange-listed `BRL` `Ticker-quoted Assets` and reconcile absent `BRL`
+  ticker holdings without calling external APIs or persisting raw broker files.
+  _Relates to_: Portfolio, Region, Strategy Bucket, Asset, Market Data Refresh.
 
 ## Record details
 
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | [PR #11](https://github.com/VictorGVC/sigma-storm-wallet/pull/11) |
+| Last changed in | Current branch - PR/MR pending |
