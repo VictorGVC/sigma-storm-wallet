@@ -1,6 +1,5 @@
 import {
   normalizeCurrency,
-  normalizeName,
   normalizeTicker,
   type AssetClass,
   type DomainResult,
@@ -624,7 +623,6 @@ export function applyB3ImportPlan(
   }
 
   const decidedAbsentIds = new Set<string>();
-  const deletedAssetIds = new Set<string>();
   for (const decision of command.absentAssetDecisions) {
     if (!decision || typeof decision !== "object" || typeof decision.assetId !== "string") {
       return fail("INVALID_ABSENT_DECISION", "Each absent asset decision must include an assetId.");
@@ -648,9 +646,6 @@ export function applyB3ImportPlan(
       );
     }
     decidedAbsentIds.add(decision.assetId);
-    if (decision.action === "delete") {
-      deletedAssetIds.add(decision.assetId);
-    }
   }
 
   for (const assetId of expectedAbsentIds) {
@@ -665,21 +660,6 @@ export function applyB3ImportPlan(
 
   // 3. Validate newTickerDecisions
   const seenNewTickers = new Set<string>();
-  const reservedNamesByBucket = new Map<string, Set<string>>();
-
-  const getBucketReservedNames = (bucket: StrategyBucket): Set<string> => {
-    let set = reservedNamesByBucket.get(bucket.id);
-    if (!set) {
-      set = new Set<string>();
-      for (const asset of bucket.assets) {
-        if (!deletedAssetIds.has(asset.id)) {
-          set.add(normalizeName(asset.name));
-        }
-      }
-      reservedNamesByBucket.set(bucket.id, set);
-    }
-    return set;
-  };
 
   for (const decision of command.newTickerDecisions) {
     if (!decision || typeof decision !== "object" || typeof decision.ticker !== "string") {
@@ -740,7 +720,6 @@ export function applyB3ImportPlan(
     if (typeof decision.name !== "string" || decision.name.trim().length === 0) {
       return fail("INVALID_NAME", `Asset name is required for "${ticker}".`, "name");
     }
-    const trimmedName = decision.name.trim();
 
     if (!isValidNonNegativeNumber(decision.quantity)) {
       return fail(
@@ -757,17 +736,6 @@ export function applyB3ImportPlan(
         "metaPercent",
       );
     }
-
-    const bucketNames = getBucketReservedNames(located.bucket);
-    const normalizedDisplayName = normalizeName(trimmedName);
-    if (bucketNames.has(normalizedDisplayName)) {
-      return fail(
-        "DUPLICATE_SIBLING_NAME",
-        `Asset "${trimmedName}" already exists under "${located.bucket.name}".`,
-        "name",
-      );
-    }
-    bucketNames.add(normalizedDisplayName);
   }
 
   // 4. Apply mutations atomically to cloned portfolio

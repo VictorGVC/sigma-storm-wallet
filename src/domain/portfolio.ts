@@ -326,13 +326,6 @@ export function applyPortfolioAction(
       const metaRes = validateMetaPercent(action.metaPercent);
       if (!metaRes.ok) return metaRes;
 
-      const duplicate = next.regions.some(
-        (r) => normalizeName(r.name) === normalizeName(nameRes.value),
-      );
-      if (duplicate) {
-        return fail("DUPLICATE_SIBLING_NAME", `Region "${nameRes.value}" already exists.`, "name");
-      }
-
       next.regions.push({
         id: idFactory(),
         name: nameRes.value,
@@ -359,13 +352,6 @@ export function applyPortfolioAction(
       }
       const metaRes = validateMetaPercent(action.metaPercent);
       if (!metaRes.ok) return metaRes;
-
-      const duplicate = next.regions.some(
-        (r) => r.id !== region.id && normalizeName(r.name) === normalizeName(nameRes.value),
-      );
-      if (duplicate) {
-        return fail("DUPLICATE_SIBLING_NAME", `Region "${nameRes.value}" already exists.`, "name");
-      }
 
       if (currency !== region.currency && countRegionAssets(region) > 0) {
         return fail(
@@ -404,17 +390,6 @@ export function applyPortfolioAction(
       const metaRes = validateMetaPercent(action.metaPercent);
       if (!metaRes.ok) return metaRes;
 
-      const duplicate = region.assetClasses.some(
-        (ac) => normalizeName(ac.name) === normalizeName(nameRes.value),
-      );
-      if (duplicate) {
-        return fail(
-          "DUPLICATE_SIBLING_NAME",
-          `Asset class "${nameRes.value}" already exists under "${region.name}".`,
-          "name",
-        );
-      }
-
       region.assetClasses.push({
         id: idFactory(),
         name: nameRes.value,
@@ -434,17 +409,6 @@ export function applyPortfolioAction(
       if (!nameRes.ok) return nameRes;
       const metaRes = validateMetaPercent(action.metaPercent);
       if (!metaRes.ok) return metaRes;
-
-      const duplicate = region.assetClasses.some(
-        (ac) => ac.id !== assetClass.id && normalizeName(ac.name) === normalizeName(nameRes.value),
-      );
-      if (duplicate) {
-        return fail(
-          "DUPLICATE_SIBLING_NAME",
-          `Asset class "${nameRes.value}" already exists under "${region.name}".`,
-          "name",
-        );
-      }
 
       assetClass.name = nameRes.value;
       assetClass.metaPercent = metaRes.value;
@@ -476,17 +440,6 @@ export function applyPortfolioAction(
       const metaRes = validateMetaPercent(action.metaPercent);
       if (!metaRes.ok) return metaRes;
 
-      const duplicate = assetClass.strategyBuckets.some(
-        (sb) => normalizeName(sb.name) === normalizeName(nameRes.value),
-      );
-      if (duplicate) {
-        return fail(
-          "DUPLICATE_SIBLING_NAME",
-          `Strategy bucket "${nameRes.value}" already exists under "${assetClass.name}".`,
-          "name",
-        );
-      }
-
       assetClass.strategyBuckets.push({
         id: idFactory(),
         name: nameRes.value,
@@ -508,17 +461,6 @@ export function applyPortfolioAction(
       if (!nameRes.ok) return nameRes;
       const metaRes = validateMetaPercent(action.metaPercent);
       if (!metaRes.ok) return metaRes;
-
-      const duplicate = assetClass.strategyBuckets.some(
-        (sb) => sb.id !== bucket.id && normalizeName(sb.name) === normalizeName(nameRes.value),
-      );
-      if (duplicate) {
-        return fail(
-          "DUPLICATE_SIBLING_NAME",
-          `Strategy bucket "${nameRes.value}" already exists under "${assetClass.name}".`,
-          "name",
-        );
-      }
 
       bucket.name = nameRes.value;
       bucket.metaPercent = metaRes.value;
@@ -563,16 +505,6 @@ export function applyPortfolioAction(
 
         const displayName =
           action.name && action.name.trim().length > 0 ? action.name.trim() : ticker;
-        const dupName = bucket.assets.some(
-          (a) => normalizeName(a.name) === normalizeName(displayName),
-        );
-        if (dupName) {
-          return fail(
-            "DUPLICATE_SIBLING_NAME",
-            `Asset "${displayName}" already exists under "${bucket.name}".`,
-            "name",
-          );
-        }
 
         const qtyRes = validateNonNegative(
           action.quantity,
@@ -607,16 +539,6 @@ export function applyPortfolioAction(
       if (action.kind === "manual") {
         const nameRes = validateNonEmptyName(action.name, "Asset");
         if (!nameRes.ok) return nameRes;
-        const dupName = bucket.assets.some(
-          (a) => normalizeName(a.name) === normalizeName(nameRes.value),
-        );
-        if (dupName) {
-          return fail(
-            "DUPLICATE_SIBLING_NAME",
-            `Asset "${nameRes.value}" already exists under "${bucket.name}".`,
-            "name",
-          );
-        }
         const valueRes = validateNonNegative(
           action.manualValue,
           "INVALID_MANUAL_VALUE",
@@ -652,17 +574,6 @@ export function applyPortfolioAction(
       if (!nameRes.ok) return nameRes;
       const metaRes = validateMetaPercent(action.metaPercent);
       if (!metaRes.ok) return metaRes;
-
-      const dupName = bucket.assets.some(
-        (a) => a.id !== asset.id && normalizeName(a.name) === normalizeName(nameRes.value),
-      );
-      if (dupName) {
-        return fail(
-          "DUPLICATE_SIBLING_NAME",
-          `Asset "${nameRes.value}" already exists under "${bucket.name}".`,
-          "name",
-        );
-      }
 
       if (asset.kind === "ticker") {
         const nextQty = action.quantity !== undefined ? action.quantity : asset.quantity;

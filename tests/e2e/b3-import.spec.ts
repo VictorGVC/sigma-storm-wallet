@@ -1022,3 +1022,90 @@ test(
     expect(assets.find((a: { ticker?: string }) => a.ticker === "PETR4")).toBeUndefined();
   },
 );
+
+test(
+  "RULE-001/E2 FLOW-004/A1 - B3 import allows distinct tickers with the same company display name in the same Strategy Bucket",
+  { tag: ["@RULE-001/E2", "@FLOW-004/A1"] },
+  async ({ request }, testInfo) => {
+    const uid = uniqueUid(testInfo, "b3-same-name-tickers");
+    await setupApprovedUser(request, uid);
+
+    const br = await createSingleBucketPath(request, uid, {
+      regionName: "Brasil",
+      currency: "BRL",
+      regionMeta: 100,
+      assetClassName: "Renda Variável",
+      bucketName: "Ações",
+    });
+
+    // Existing ticker ITUB4 named "Itaú Unibanco" in bucket "Ações"
+    const itubRes = await mustAction(request, uid, {
+      type: "createAsset",
+      regionId: br.regionId,
+      assetClassId: br.assetClassId,
+      bucketId: br.bucketId,
+      kind: "ticker",
+      ticker: "ITUB4",
+      name: "Itaú Unibanco",
+      quantity: 50,
+      metaPercent: 40,
+    });
+    const itubId = itubRes.portfolio.regions[0].assetClasses[0].strategyBuckets[0].assets[0].id;
+
+    // Import adds two new share classes with identical company names (ITUB3 -> "Itaú Unibanco", TAEE4 & TAEE11 -> "TAESA")
+    const applyRes = await apiApplyB3Import(
+      request,
+      uid,
+      {
+        matchedUpdates: [{ assetId: itubId, ticker: "ITUB4", quantity: 50 }],
+        newTickerDecisions: [
+          {
+            ticker: "ITUB3",
+            action: "add",
+            regionId: br.regionId,
+            assetClassId: br.assetClassId,
+            bucketId: br.bucketId,
+            name: "Itaú Unibanco",
+            quantity: 10,
+            metaPercent: 10,
+          },
+          {
+            ticker: "TAEE4",
+            action: "add",
+            regionId: br.regionId,
+            assetClassId: br.assetClassId,
+            bucketId: br.bucketId,
+            name: "TAESA",
+            quantity: 20,
+            metaPercent: 25,
+          },
+          {
+            ticker: "TAEE11",
+            action: "add",
+            regionId: br.regionId,
+            assetClassId: br.assetClassId,
+            bucketId: br.bucketId,
+            name: "TAESA",
+            quantity: 15,
+            metaPercent: 25,
+          },
+        ],
+        absentAssetDecisions: [],
+      },
+      uid,
+    );
+
+    expect(applyRes.status()).toBe(200);
+    const body = await applyRes.json();
+    expect(body.importSummary.addedCount).toBe(3);
+
+    const assets = body.portfolio.regions[0].assetClasses[0].strategyBuckets[0].assets;
+    expect(assets).toHaveLength(4);
+    expect(assets.map((a: { ticker?: string }) => a.ticker)).toEqual([
+      "ITUB4",
+      "ITUB3",
+      "TAEE4",
+      "TAEE11",
+    ]);
+  },
+);

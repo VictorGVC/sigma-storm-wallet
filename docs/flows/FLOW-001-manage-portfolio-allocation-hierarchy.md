@@ -42,8 +42,8 @@ Cite the main path as a whole as `FLOW-001/M`.
    reviews or configures the Base Currency (default `BRL`).
 3. The user creates or renames Regions (choosing each Region's currency), Asset
    Classes, Strategy Buckets, and Assets (ticker-quoted or manual-value),
-   enforcing the fixed 4-level semantic hierarchy, case-insensitive sibling
-   name uniqueness, portfolio-wide ticker uniqueness, and numeric bounds
+   enforcing the fixed 4-level semantic hierarchy, portfolio-wide ticker
+   uniqueness (display names may repeat at any level), and numeric bounds
    ([RULE-001 - Portfolio hierarchy structure, uniqueness, and numeric bounds](../rules/RULE-001-portfolio-hierarchy-structure-and-uniqueness.md)).
 4. The user sets or edits local `Target Weight (Meta %)` (`0%` to `100%`) at
    any of the 4 levels; edits save freely while any parent with one or more
@@ -128,4 +128,4 @@ Cite the main path as a whole as `FLOW-001/M`.
 | Field | Value |
 |---|---|
 | Owner | @VictorGVC |
-| Last changed in | [PR #12](https://github.com/VictorGVC/sigma-storm-wallet/pull/12) |
+| Last changed in | Current branch - PR/MR pending |
