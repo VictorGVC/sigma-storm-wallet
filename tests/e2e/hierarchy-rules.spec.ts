@@ -80,40 +80,68 @@ test(
 );
 
 test(
-  "RULE-001/E2 - sibling names are unique case-insensitively while different parents allow reuse",
+  "RULE-001/E2 - display names may repeat at any level while distinct tickers share a name",
   { tag: ["@RULE-001/E2"] },
   async ({ page, request }, testInfo) => {
     const uid = uniqueUid(testInfo, "r1e2");
     await setupApprovedUser(request, uid);
 
-    const brId = await seedRegionHierarchy(request, uid, "Brasil", "BRL", 50);
-    await seedRegionHierarchy(request, uid, "EUA", "USD", 50);
-    await mustAction(request, uid, {
+    const brId = await seedRegionHierarchy(request, uid, "Brasil", "BRL", 100);
+    const ac = await mustAction(request, uid, {
       type: "createAssetClass",
       regionId: brId,
       name: "Ações",
+      metaPercent: 50,
+    });
+    const assetClassId = ac.portfolio.regions[0].assetClasses[0].id;
+    const sb = await mustAction(request, uid, {
+      type: "createStrategyBucket",
+      regionId: brId,
+      assetClassId,
+      name: "Dividendos",
       metaPercent: 100,
+    });
+    const bucketId = sb.portfolio.regions[0].assetClasses[0].strategyBuckets[0].id;
+    await mustAction(request, uid, {
+      type: "createAsset",
+      regionId: brId,
+      assetClassId,
+      bucketId,
+      kind: "ticker",
+      ticker: "ITUB4",
+      name: "Itaú",
+      quantity: 10,
+      metaPercent: 50,
     });
 
     await signInAs(page, uid);
 
-    // Reject duplicate sibling "ações" under Brasil
+    // Allow duplicate sibling Asset Class "ações" under Brasil
     const brasil = nodeLocator(page, "region", "Brasil");
     await brasil.getByRole("button", { name: "Add Asset Class" }).click();
     await brasil.getByPlaceholder("Asset class name").fill("ações");
     await brasil.getByPlaceholder("Meta %").first().fill("50");
     await brasil.getByRole("button", { name: "Save Asset Class" }).click();
-    await expect(page.getByTestId("error-alert")).toContainText(/already exists/i);
-
-    // Allow "Ações" under EUA
-    const eua = nodeLocator(page, "region", "EUA");
-    await eua.getByRole("button", { name: "Add Asset Class" }).click();
-    await eua.getByPlaceholder("Asset class name").fill("Ações");
-    await eua.getByPlaceholder("Meta %").first().fill("100");
-    await eua.getByRole("button", { name: "Save Asset Class" }).click();
     await expect(
-      eua.locator('[data-node-kind="assetClass"][data-node-name="Ações"]'),
+      brasil.locator('[data-node-kind="assetClass"][data-node-name="ações"]'),
     ).toBeVisible();
+
+    // Allow distinct ticker ITUB3 sharing the exact same display name "Itaú" in the same Strategy Bucket
+    const bucket = nodeLocator(page, "strategyBucket", "Dividendos");
+    await bucket.getByRole("button", { name: "Add Asset" }).click();
+    await bucket.getByLabel("Ticker").fill("ITUB3");
+    await bucket.getByLabel("Asset name").fill("Itaú");
+    await bucket.getByLabel("Quantity").fill("20");
+    await bucket.getByLabel("Asset Meta %").fill("50");
+    await bucket.getByRole("button", { name: "Save Asset" }).click();
+
+    await expect(bucket.locator('[data-node-kind="asset"]')).toHaveCount(2);
+    await expect(bucket.locator('[data-node-kind="asset"][data-node-name="ITUB4"]')).toContainText(
+      "Itaú",
+    );
+    await expect(bucket.locator('[data-node-kind="asset"][data-node-name="ITUB3"]')).toContainText(
+      "Itaú",
+    );
   },
 );
 
